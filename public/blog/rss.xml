@@ -1,0 +1,695 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+    <channel>
+        <title>Aayush Bharti — Blog</title>
+        <link>https://aayushbharti.in/blog</link>
+        <description>Articles about web development, frontend engineering, and tech by Aayush Bharti.</description>
+        <lastBuildDate>Wed, 13 May 2026 00:00:00 GMT</lastBuildDate>
+        <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
+        <generator>Next.js + feed</generator>
+        <language>en</language>
+        <image>
+            <title>Aayush Bharti — Blog</title>
+            <url>https://aayushbharti.in/og.jpg</url>
+            <link>https://aayushbharti.in/blog</link>
+        </image>
+        <copyright>All rights reserved 2026, Aayush Bharti</copyright>
+        <item>
+            <title><![CDATA[How to Optimise a Next.js Web App]]></title>
+            <link>https://aayushbharti.in/blog/how-to-optimise-a-nextjs-web-app</link>
+            <guid isPermaLink="false">https://aayushbharti.in/blog/how-to-optimise-a-nextjs-web-app</guid>
+            <pubDate>Tue, 14 Apr 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[Practical techniques to fix your Next.js Lighthouse score — bundle analysis, caching strategies, React Compiler, and the next.config flags nobody talks about. (15 min read)]]></description>
+            <content:encoded><![CDATA[Your Next.js app scores a 54 on Lighthouse. You shipped it three months ago with a perfect 100, and now there's an analytics SDK, a cookie banner, two icon libraries you imported wrong, and a client component wrapping your entire layout because someone needed `useState` in the header. I've been there — more than once — and the fix is never one silver bullet. It's twenty small decisions compounding in the right direction.
+
+This is every optimisation technique I've used across production Next.js apps, ordered by how quickly you'll see results. No fluff, no "it depends" without telling you what it depends on. Let's fix your score.
+
+## 1. Bundle size — the one that surprises everyone
+
+Before optimising anything, you need to know what you're shipping. Most Next.js apps are 2-3x larger than they need to be, and the culprit is almost never your code (I know, that hurts) — it's your dependencies.
+
+### 1.1 Analyse first, cut second
+
+Run the built-in analyzer (Next.js 16.1+):
+
+[code block]
+
+![Bundle analyzer treemap showing package sizes](/blog/how-to-optimise-a-nextjs-web-app/bundle-analysis.webp)
+
+You'll get a treemap showing exactly which packages eat the most space. Look for the usual suspects: `moment.js` (328KB — replace with `date-fns` or the native `Intl` API), full lodash imports, and icon libraries where you imported the entire set instead of individual icons.
+
+### 1.2 The barrel export trap
+
+Some packages export hundreds of modules from a single entry point — icon libraries, utility kits, component frameworks. You import one function and the bundler pulls in everything because it can't tree-shake inside `node_modules`.
+
+Next.js has a fix for this. Add the package to `optimizePackageImports` and it rewrites your barrel imports to direct imports at build time — same developer experience, fraction of the bundle:
+
+[code block]
+
+Many popular libraries (`lodash-es`, `date-fns`, `@mui/material`, and [others](https://nextjs.org/docs/app/api-reference/config/next-config-js/optimizePackageImports)) are already optimised by default — check the list before adding them manually. I added two packages on this site and shaved ~180KB off the client bundle with zero code changes.
+
+### 1.3 Server Components — stop shipping JS you don't need
+
+Every component in App Router is a Server Component by default — it ships zero JS to the browser. The mistake I see most often: marking an entire page as `"use client"` because one small piece needs interactivity.
+
+[code block]
+
+Push `"use client"` as deep into the component tree as possible. The boundary should wrap the smallest interactive surface — a button, a form, a search input — not a page, not a layout.
+
+## 2. Core Web Vitals and optimising FCP/LCP
+
+Google uses four Core Web Vitals to rank your site. Here's what they actually mean and what "good" looks like:
+
+| Metric | What it measures | Good | Needs work | Poor |
+|---|---|---|---|---|
+| **FCP** (First Contentful Paint) | Time until first text/image appears | < 1.8s | 1.8 - 3.0s | > 3.0s |
+| **LCP** (Largest Contentful Paint) | Time until the largest visible element renders | < 2.5s | 2.5 - 4.0s | > 4.0s |
+| **INP** (Interaction to Next Paint) | Delay between user interaction and visual response | < 200ms | 200 - 500ms | > 500ms |
+| **CLS** (Cumulative Layout Shift) | How much the page layout shifts unexpectedly | < 0.1 | 0.1 - 0.25 | > 0.25 |
+
+INP replaced FID (First Input Delay) in March 2024 — if you're still reading articles that reference FID, they're outdated.
+
+### 2.1 Measure before you optimise
+
+Run [PageSpeed Insights](https://pagespeed.web.dev/) on your production URL — not localhost, not a preview deployment. That's what Google actually measures.
+
+![PageSpeed Insights showing 98 performance score with all green metrics](/blog/how-to-optimise-a-nextjs-web-app/pagespeed.webp)
+
+For real-user data, check the [Chrome User Experience Report (CrUX)](https://developer.chrome.com/docs/crux/) — this is what Google uses for search rankings. For continuous monitoring, add [`@vercel/speed-insights`](https://vercel.com/docs/speed-insights) to your layout.
+
+### 2.2 Images — the biggest LCP lever
+
+`next/image` handles format conversion (WebP/AVIF), responsive sizing, and lazy loading automatically. Three things most people get wrong:
+
+**1. Mark the hero image as `priority`.** Your LCP element is usually the largest above-the-fold image. By default, `next/image` lazy loads everything — the `priority` prop disables that and adds a `<link rel="preload">` to the document head.
+
+[code block]
+
+**2. Use blur placeholders.** LQIP (Low Quality Image Placeholders) show a blurred preview instantly while the full image loads. Add `placeholder="blur"` with a `blurDataURL`.
+
+**3. Don't lazy-load above-the-fold images.** If it's visible without scrolling, add `priority` or `loading="eager"`.
+
+### 2.3 Fonts — zero layout shift
+
+`next/font` self-hosts fonts and eliminates external network requests. Use `display: "swap"` so text renders immediately with a fallback, and `adjustFontFallback` (enabled by default) calculates CSS overrides so the font swap causes zero CLS.
+
+[code block]
+
+### 2.4 Defer third-party scripts
+
+Analytics, chat widgets, cookie banners — they all want to load during your critical rendering path. Push them out with `next/script`:
+
+[code block]
+
+| Strategy | When it loads | Use for |
+|---|---|---|
+| `beforeInteractive` | Before hydration | Critical A/B testing, bot detection |
+| `afterInteractive` | After some hydration (default) | Analytics, tag managers |
+| `lazyOnload` | After page is idle | Chat widgets, social embeds, cookie banners |
+
+For Google services, use [`@next/third-parties`](https://nextjs.org/docs/app/guides/third-party-libraries) — it loads GA, Maps, and YouTube embeds with optimised defaults out of the box.
+
+Add `preconnect` hints for third-party origins — each one saves 100-500ms of DNS + TCP + TLS handshake time:
+
+[code block]
+
+## 3. Rendering strategies
+
+Choosing the right rendering strategy has a direct impact on TTFB, FCP, and LCP.
+
+| Strategy | How it works | TTFB | Use when |
+|---|---|---|---|
+| **SSG** | HTML generated at build time, served from CDN | Fastest | Landing pages, docs, blogs — content rarely changes |
+| **ISR** | Static + revalidates at a fixed interval | Fast | Product listings, content that changes every few minutes/hours |
+| **SSR** | HTML generated per request | Depends on backend | SEO-critical pages with real-time or personalised data |
+| **CSR** | Renders entirely in browser | N/A | Dashboards, internal tools — SEO doesn't matter |
+
+[code block]
+
+Start with SSG. Move to ISR if data needs freshness. Move to SSR only if data needs per-request accuracy. CSR is a last resort. If you're on Next.js 16+, look at Partial Prerendering (PPR) — it serves a static shell instantly and streams dynamic sections, combining the best of SSG and SSR in a single page.
+
+## 4. Code splitting and dynamic imports
+
+Next.js splits code at the route level automatically — each page only loads the JavaScript it needs. But heavy components within a page still land in that page's bundle unless you split them manually (the bundler is helpful, not psychic).
+
+Use `next/dynamic` for components that are heavy, below the fold, or client-only:
+
+[code block]
+
+**Use dynamic imports for:** heavy client libraries (charts, editors), browser-only APIs (`window`, `document`), below-the-fold content most users never scroll to.
+
+**Don't use them for:** small shared components, above-the-fold UI, layout components. Every dynamic import creates a separate network request — splitting ten small components into ten chunks is worse than one bundle.
+
+## 5. Data fetching and caching
+
+Slow data fetching is the quiet one that bites you. Your rendering strategy doesn't matter if you're waterfalling three sequential API calls before the page can render.
+
+### 5.1 Parallel data fetching
+
+The most common mistake: sequential `await`s when the calls don't depend on each other.
+
+[code block]
+
+[code block]
+
+54% faster from one line. No library, no config — `Promise.all` and done.
+
+### 5.2 Request deduplication with `cache()`
+
+React's `cache()` deduplicates identical requests within a single render pass. If three components all call `getUser()`, it executes once.
+
+[code block]
+
+### 5.3 The `"use cache"` directive
+
+This is the big one that almost no blog covers yet. `"use cache"` is a declarative caching directive — first introduced experimentally in Next.js 15 and enabled via Cache Components in Next.js 16. It replaces the old `fetch()` cache options and `unstable_cache`.
+
+First, enable it in your config:
+
+[code block]
+
+Then use it at the page level, layout level, or individual functions:
+
+[code block]
+
+The built-in cache profiles:
+
+| Profile | Stale | Revalidate | Expire |
+|---|---|---|---|
+| `"default"` | 5min | 15min | never |
+| `"seconds"` | 30s | 1s | 1min |
+| `"minutes"` | 5min | 1min | 1hr |
+| `"hours"` | 5min | 1hr | 1 day |
+| `"days"` | 5min | 1 day | 1 week |
+| `"weeks"` | 5min | 1 week | 30 days |
+| `"max"` | 5min | 30 days | 1 year |
+
+If you don't call `cacheLife()` at all, the `default` profile is used. For on-demand revalidation, pair it with `cacheTag()` and call `revalidateTag()` from an API route or Server Action. This replaces the old route segment configs (`revalidate`, `dynamic`, `fetchCache`) — don't mix both models.
+
+## 6. Streaming and Suspense
+
+Traditional SSR waits for the slowest data source before sending anything. If your content loads in 100ms but comments take 2 seconds, the user stares at a blank screen for 2 seconds.
+
+Streaming fixes this — the server sends fast parts immediately and streams slow parts as they resolve:
+
+[code block]
+
+Place Suspense boundaries around non-critical data fetchers, below-the-fold sections, and personalised content. Don't wrap above-the-fold content — a loading flash there hurts perceived performance more than it helps.
+
+For page-level streaming, you can also use a `loading.tsx` file — Next.js wraps the page in a Suspense boundary for you automatically:
+
+[code block]
+
+This is the simplest way to get streaming — one file, zero Suspense imports, instant loading states for entire route segments.
+
+## 7. React Compiler
+
+Here's a technique zero performance articles talk about (I checked): stop memoising things manually.
+
+React Compiler analyses your components at build time and automatically inserts `useMemo`, `useCallback`, and `React.memo` where they'll actually help — not where you think they'll help, but where static analysis proves it.
+
+First, install the Babel plugin:
+
+[code block]
+
+Then enable it in your config — note this is a **top-level** option, not inside `experimental`:
+
+[code block]
+
+In most cases, you can remove your manual `useMemo`/`useCallback`/`React.memo` calls — the compiler analyses the actual dependency graph at build time instead of relying on you listing deps correctly in an array. If a specific component needs to opt out, use the `"use no memo"` directive. Fewer unnecessary re-renders means better INP.
+
+## 8. next.config power flags
+
+These are the flags I run in production that most developers don't know exist. (Free performance. No code changes. You're welcome.)
+
+### 8.1 `inlineCss`
+
+Inlines CSS directly into HTML instead of serving it as separate files. Eliminates render-blocking CSS requests.
+
+[code block]
+
+One fewer network round-trip per page load. Only works in production builds. The tradeoff: inlined CSS can't be cached separately, so returning visitors re-download styles — best for first-visit-heavy sites like landing pages and blogs.
+
+### 8.2 `staleTimes`
+
+Controls how long the client-side router caches visited pages. By default, dynamic pages are cached for 0 seconds (re-fetched on every navigation) and static pages for 5 minutes.
+
+[code block]
+
+This means navigating back to a previously visited page is instant for 30 seconds instead of triggering a new server request. Big win for apps with frequent back-and-forth navigation.
+
+### 8.3 `serverExternalPackages`
+
+Some Node.js packages break when bundled for Server Components — native bindings, packages that use `__dirname`, or packages with side effects during import. This flag tells Next.js to skip bundling and use native `require()`.
+
+[code block]
+
+Many common packages (`sharp`, `bcrypt`, `prisma`, and others) are already excluded by default — you only need this for packages not on the [automatic opt-out list](https://nextjs.org/docs/app/api-reference/config/next-config-js/serverExternalPackages).
+
+### 8.4 `removeConsole`
+
+Strip `console.log` statements from production builds. Less noise, slightly smaller bundles.
+
+[code block]
+
+## 9. Production checklist
+
+Before you ship, run through this. I've ordered by impact — fix the high-priority items first.
+
+### 9.1 High Priority
+
+### 9.2 Medium Priority
+
+### 9.3 Low Priority
+
+---
+
+Here's the thing nobody tells you about performance work: hitting a 100 on Lighthouse is easy. Staying there is the actual job.
+
+Every feature you ship, every dependency you add, every "just this one client component" — they're all small withdrawals from a budget your users never agreed to. The sites that stay fast aren't the ones that optimised once. They're the ones that made performance a constraint, not a cleanup task.
+
+Add `@vercel/speed-insights` to your layout. Set a bundle budget in CI. Make the number visible to your team every week. When someone asks "can we add this 200KB carousel library?" — the dashboard answers for you.
+
+The best Lighthouse score is the one you never have to fix twice.]]></content:encoded>
+            <author>hello@aayushbharti.in (Aayush Bharti)</author>
+            <category>nextjs</category>
+            <category>performance</category>
+            <category>react</category>
+            <category>web-vitals</category>
+            <enclosure url="https://aayushbharti.in/blog/how-to-optimise-a-nextjs-web-app/cover.webp" length="0" type="image/webp"/>
+        </item>
+        <item>
+            <title><![CDATA[Every Tool in My Terminal-First Dev Setup]]></title>
+            <link>https://aayushbharti.in/blog/terminal-first-dev-setup</link>
+            <guid isPermaLink="false">https://aayushbharti.in/blog/terminal-first-dev-setup</guid>
+            <pubDate>Sun, 19 Oct 2025 00:00:00 GMT</pubDate>
+            <description><![CDATA[Neovim, Wezterm, Tmux, and the rest — what survived two years of daily use and why I picked each one over the obvious alternatives. (12 min read)]]></description>
+            <content:encoded><![CDATA[I switched to a terminal-first workflow two years ago and never looked back. The trigger was embarrassingly mundane: VS Code hit 2.4GB of RAM during a Next.js debugging session while I had Chrome DevTools open, and my laptop froze for thirty seconds mid-demo. That same week, I watched a coworker navigate a monorepo in Neovim faster than I could open the file picker in VS Code.
+
+I felt slow. Not "I should optimize this" slow — "I'm fighting my own tools" slow. So I committed to replacing every GUI developer tool with a terminal-native equivalent and gave myself three months to get productive. Everything in this list survived a regular purge — if a tool doesn't make me measurably faster, it doesn't make the cut. Here's what stayed.
+
+## The core four: editor, terminal, shell, multiplexer
+
+These are load-bearing walls. Swap out anything else and the system still works. Remove one of these and the whole workflow collapses.
+
+### Neovim
+
+[Neovim](https://github.com/neovim/neovim) is the center of gravity. I moved from VS Code because I was tired of Electron eating memory and the constant extension update churn breaking my setup every few weeks. With native LSP support and Treesitter for syntax highlighting, I get the same intelligence features — autocomplete, go-to-definition, inline diagnostics — but startup takes 40ms instead of four seconds.
+
+The real unlock was modal editing. Once you internalize that `ciw` replaces a word and `dd` deletes a line without reaching for the mouse, you stop thinking about text manipulation and start thinking about code. I use [lazy.nvim](https://github.com/folke/lazy.nvim) for plugin management with about 35 plugins — telescope for fuzzy finding, nvim-cmp for completion, and conform.nvim for formatting on save.
+
+The honest limitation: the learning curve is brutal for the first two weeks. You will be slower. You will want to quit. That investment in [learning your tools deeply](/blog/what-i-wish-i-knew-before-learning-to-code) pays compound interest, but nobody tells you how bad week one feels.
+
+### Wezterm
+
+[Wezterm](https://github.com/wez/wezterm) is a GPU-accelerated terminal emulator configured entirely in Lua. I tried Kitty first — solid performance, terrible config syntax. Alacritty flickered on Wayland and had no tab support. Wezterm nails both. The killer feature is scriptable keybindings: I have a Lua function that opens a new tab, `cd`s into a project directory, and attaches the matching Tmux session in one keystroke. The config is a real programming language, not YAML or TOML, so conditionals and loops work naturally.
+
+[code block]
+
+One annoyance: Wezterm's multiplexer mode is half-baked compared to Tmux. I stopped trying to replace Tmux with it and let each tool do what it's best at.
+
+### ZSH + Oh My Zsh
+
+[ZSH](https://github.com/ohmyzsh/ohmyzsh) with Oh My Zsh is the shell layer. Bash's autocomplete is embarrassing in 2025 — no inline suggestions, no syntax highlighting as you type, no smart history search. ZSH's plugin ecosystem fixes all of that.
+
+I run three plugins that matter: `zsh-autosuggestions` (ghost-text completion from your history), `zsh-syntax-highlighting` (red text when a command doesn't exist, green when it does), and `git` (aliases like `gco` for `git checkout`). The rest of Oh My Zsh I could take or leave. My `.zshrc` is 80 lines and loads in under 200ms — if yours takes longer, audit your plugins.
+
+### Tmux
+
+[Tmux](https://github.com/tmux/tmux) handles session persistence and workspace organization. When my SSH connection drops or I close my laptop mid-debug session, Tmux keeps every pane, every running process, every scroll position alive. I tried Zellij for the modern UX and floating panes, but it crashed twice during production incident debugging — the one time you absolutely need your multiplexer to be rock solid. Tmux is boring and that's the point.
+
+I have three persistent sessions: `work`, `personal`, and `scratch`. Prefix key is rebound to `Ctrl+a` (closer to home row than the default `Ctrl+b`), and I use `tmux-resurrect` to survive full system reboots.
+
+[code block]
+
+The only complaint is that Tmux's copy mode keybindings are arcane until you configure vi-mode — but once you do, selecting and yanking text feels like Neovim.
+
+## Productivity and utilities
+
+These sit between the core tools and fill the gaps. Each one replaced a slower workflow I didn't realize was slow until I timed it.
+
+### FZF
+
+[FZF](https://github.com/junegunn/fzf) is the single most impactful tool in this entire list. It's a general-purpose fuzzy finder that plugs into everything: `Ctrl+T` for file navigation, `Ctrl+R` for command history search, and inside Neovim via Telescope for project-wide file finding.
+
+The speed difference is visceral — instead of `cd`-ing through four nested directories, I hit a keybind, type three characters, and I'm there. Once you muscle-memory fuzzy finding, navigating with `ls` and `cd` feels like using a flip phone after a smartphone.
+
+FZF's `--preview` flag with bat gives me file previews inline, so I can confirm I'm opening the right file before committing to it. I set these as defaults so every FZF invocation gets previews for free:
+
+[code block]
+
+> FZF doesn't replace one tool. It replaces the *concept* of navigating to things manually. That mental shift is worth more than any individual config tweak.
+
+### Lazygit
+
+[Lazygit](https://github.com/jesseduffield/lazygit) is a TUI for Git that makes interactive rebasing, conflict resolution, and cherry-picks tolerable. The raw Git CLI is powerful but punishing for complex operations — staging individual hunks requires remembering `git add -p` flags, interactive rebase means editing a file in your `$EDITOR`, and merge conflicts are a wall of angle brackets.
+
+Lazygit gives me a split view: staged changes on one side, diff on the other, keybinds for every operation. I do simple commits from the command line and reach for Lazygit the moment anything gets interactive. The staging interface alone saves me five minutes per session on days with heavy Git work.
+
+### Bat and Btop++
+
+[Bat](https://github.com/sharkdp/bat) replaces `cat` with syntax highlighting, line numbers, and git diff markers. I aliased `cat` to `bat` globally and forgot about it — inspecting a `package.json` or skimming a config file now gives me highlighted output for free. [Btop++](https://github.com/aristocratos/btop) replaced `htop` for process monitoring. The GPU monitoring panel saved me during Three.js debugging when I couldn't figure out why my discrete GPU wasn't activating. Spotted the issue in ten seconds with Btop's GPU utilization graph. Both tools are zero-config improvements to built-in commands.
+
+### Better Commit
+
+[Better Commit](https://github.com/Everduin94/better-commits) enforces conventional commits without me memorizing the format every time. I tried Commitizen and found it slower with more prompts — Better Commit asks fewer questions and gets out of the way faster. If you're working on a project with CI that validates commit messages (and you should be), this eliminates the "oops, wrong prefix" cycle.
+
+## Shell replacements that compound daily
+
+These are modern rewrites of Unix coreutils. Individually, each saves a few seconds. Collectively, they reshape how you interact with the filesystem. Small friction reductions compound — I estimated these save me 15-20 minutes per day across hundreds of small interactions.
+
+**[eza](https://github.com/eza-community/eza)** replaces `ls` with git-aware file listings, icons, and tree views built in. `eza -la --git` shows me file permissions, sizes, and git status in one shot — information that previously required piping `ls` through multiple commands. I aliased `ls` to `eza` and `tree` to `eza --tree`, so the muscle memory stays the same but the output is categorically better.
+
+[code block]
+
+**[zoxide](https://github.com/ajeetdsouza/zoxide)** replaces `cd` with frecency-based directory jumping. It learns your habits — after a week of normal use, I stopped typing full paths entirely. The lookup is instant and gets smarter the more you use it.
+
+[code block]
+
+**[ripgrep (rg)](https://github.com/BurntSushi/ripgrep)** replaces `grep` and it's not close. Ripgrep is faster, respects `.gitignore` by default (no more sifting through `node_modules` results), and supports PCRE2 regex. For [building this blog with MDX](/blog/build-a-blog-with-nextjs-and-mdx), I use `rg` constantly to search across content files and component code simultaneously.
+
+[code block]
+
+**[delta](https://github.com/dandavison/delta)** makes `git diff` output actually readable. Syntax-highlighted diffs with line numbers, side-by-side view mode, and proper word-level change highlighting. Set it as your git pager once and every `diff`, `log`, and `show` command benefits automatically — zero changes to your workflow.
+
+[code block]
+
+> Four aliases — `ls`, `cd`, `grep`, `cat` — all pointing to faster tools. Same muscle memory, better output. That's the ideal upgrade path.
+
+## API and database tools
+
+I burned out on Postman's bloat (500MB for an HTTP client, really?) and switched to terminal-native alternatives. These two cover 95% of what I need without Electron.
+
+**[Posting](https://posting.sh/)** is Postman as a TUI. API collections are plain text files I can version-control, diff, and share through Git. It starts in under a second. No account required, no cloud sync, no team-tier upsell. For testing endpoints during development, it's everything I need and nothing I don't.
+
+**[Harlequin](https://harlequin.sh/)** is a lightweight SQL client that works with Postgres, SQLite, and DuckDB. I was using DataGrip but the JetBrains startup time was killing quick database checks — "let me verify this query" shouldn't require waiting 15 seconds for a Java app to boot. Harlequin is instant, keyboard-driven, and has autocomplete for table and column names.
+
+## How it all connects: a real workflow
+
+The individual tools matter less than how they compose. Here's what a typical coding session looks like end to end.
+
+I open Wezterm. Tmux automatically attaches my last session — three windows already arranged: editor, server, and git. I hit `Ctrl+Shift+P` to open my project switcher (FZF scanning `~/Developer`), type "port" to fuzzy-match my portfolio repo, and I'm in the project root.
+
+Neovim opens with Telescope ready. I type `<leader>ff`, search for the component I need to change, and LSP has diagnostics loaded before my fingers leave the keyboard. After making changes, I split a Tmux pane, run the dev server, and preview in the browser.
+
+When I'm ready to commit, `lg` aliases to Lazygit — I stage hunks visually, write a conventional commit message with Better Commit, and push. The diff shows up syntax-highlighted via delta. The entire flow from "open terminal" to "pushed commit" never touches a mouse.
+
+> The philosophy is home-row efficiency. Every mouse reach is a context switch, and context switches are where focused work goes to die.
+
+That's not theoretical. I timed my workflow before and after the migration. Common operations — finding files, switching projects, staging commits, checking processes — dropped from an average of 8 seconds to under 2. Across a full workday, that's a non-trivial amount of reclaimed focus time.
+
+## What didn't survive the cut
+
+Not everything I tried made it. The purge is the most important part of this system — adding tools is easy, removing them requires honesty about what's actually useful versus what looks cool in a dotfiles screenshot.
+
+**Neofetch/Fastfetch** — Fun for exactly one screenshot. After that, it's a startup script that adds 200ms to every new terminal for information I never look at. Removed after a week.
+
+**Cava** — Audio visualizer in the terminal. Beautiful, completely useless for development work. I kept it for two months because it looked good on r/unixporn. Vanity tool.
+
+**Hyprshot** — Screenshot utility for Hyprland. Replaced with a three-line shell script using `grim` and `slurp` that does exactly what I need without another dependency.
+
+**Starship prompt** — Feature-rich cross-shell prompt. Looked great, added 150ms to prompt rendering. I switched to a minimal custom prompt in my `.zshrc` that shows git branch and exit code. Nothing else.
+
+**Fig (now Amazon Q)** — Autocomplete overlay for the terminal. Clever idea, terrible execution. It intercepted keystrokes, conflicted with FZF, and the AI suggestions were wrong often enough to be distracting rather than helpful. Uninstalled after three days.
+
+## The terminal as an investment
+
+Two years in, the productivity gains are real but they're not the main reason I stayed. The deeper value is *understanding what your tools are doing*. GUI applications hide complexity behind buttons and dropdowns. Terminal tools expose it.
+
+When your build fails, you see the exact command that ran. When your git history is wrong, you see the exact sequence of operations. That transparency makes you a better debugger, a better systems thinker, and — counterintuitively — faster at fixing problems even in GUI-heavy environments because you understand the underlying primitives.
+
+The honest cost: the first month was slower. Significantly slower. I had to look up keybindings constantly, my Neovim config broke weekly, and I missed VS Code's "it works out of the box" convenience. If you're considering this switch, budget real time for the transition and don't do it the week before a deadline. The payoff comes, but it's not instant.
+
+I'm watching a few tools for potential additions: [Ghostty](https://ghostty.org/) as a Wezterm alternative (Zig-based, extremely fast, but still maturing), [Helix](https://helix-editor.com/) as a post-Vim modal editor (built-in LSP, no plugin management, but the ecosystem is thin), and [Claude Code](https://docs.anthropic.com/en/docs/claude-code) for AI-assisted development directly in the terminal — the only AI tool I've tried that fits a keyboard-driven workflow instead of fighting it.
+
+The filter stays the same: if it doesn't make me measurably faster after two weeks of honest use, it gets cut. That filter is the whole point of this setup. The specific tools will change — the discipline of cutting what doesn't earn its place won't.]]></content:encoded>
+            <author>hello@aayushbharti.in (Aayush Bharti)</author>
+            <category>developer-tools</category>
+            <category>terminal</category>
+            <category>neovim</category>
+            <category>workflow</category>
+            <enclosure url="https://aayushbharti.in/blog/my-2025-stack/thumbnail.jpg" length="0" type="image/jpg"/>
+        </item>
+        <item>
+            <title><![CDATA[Build a Blog with Next.js and MDX from Scratch]]></title>
+            <link>https://aayushbharti.in/blog/build-a-blog-with-nextjs-and-mdx</link>
+            <guid isPermaLink="false">https://aayushbharti.in/blog/build-a-blog-with-nextjs-and-mdx</guid>
+            <pubDate>Wed, 12 Mar 2025 00:00:00 GMT</pubDate>
+            <description><![CDATA[File-based content, zero database, full control. A complete walkthrough of building a statically-generated blog with Next.js, MDX, and gray-matter. (11 min read)]]></description>
+            <content:encoded><![CDATA[Every blog platform wants to be your landlord. They give you a database you can't export, an editor you can't customize, and a design system that looks identical to the thirty thousand other blogs on the same platform. Then they raise the price.
+
+MDX with Next.js App Router flips that entire dynamic: your content lives as files in git, renders through React components you control, and deploys as static HTML to whatever host you choose. No vendor lock-in, no migration anxiety, no monthly invoice for the privilege of writing markdown. You own the content, the rendering pipeline, and the styling.
+
+This is the setup I use for this blog. I'm going to walk you through building it from scratch — TypeScript, App Router, server components, the works.
+
+## The stack (three packages, that's it)
+
+Before we start scaffolding, here's what we're installing and why each one earns its spot:
+
+- **[next-mdx-remote](https://github.com/hashicorp/next-mdx-remote)** — compiles and renders MDX inside React Server Components without bundling content at build time
+- **[gray-matter](https://github.com/jonschlinkert/gray-matter)** — extracts YAML frontmatter from your `.mdx` files into typed JavaScript objects
+- **[reading-time](https://github.com/ngryman/reading-time)** — estimates how long a post takes to read, so you can display "5 min read" without guessing
+
+That's the entire content layer. No CMS SDK, no GraphQL client, no ORM. If you're coming from a [terminal-first setup](/blog/terminal-first-dev-setup), this will feel familiar — everything is files and functions.
+
+[code block]
+
+## Project structure
+
+The App Router convention makes the mapping between URLs and files dead obvious. Content goes in `content/blog/`, utilities go in `lib/`, and the two route files handle listing and rendering.
+
+      
+    </Folder>
+    
+    
+  </Folder>
+  
+  </Folder>
+  
+</Files>
+
+Each `.mdx` file in `content/blog/` becomes a blog post. The filename is the slug. No routing config, no database entries, no CMS sync — drop a file in and it exists.
+
+Want to delete a post? Delete the file. Want to rename a URL? Rename the file. The filesystem is the single source of truth, and git is your audit trail.
+
+Notice there's no `components/` or `styles/` folder in this tree — we'll add custom components later. Start lean, add complexity when you have a reason to.
+
+## Frontmatter contract
+
+Before writing any loader code, define what every blog post must include. This is a contract between your content and your rendering layer — if a field is missing, TypeScript catches it at build time instead of your readers catching a broken page in production.
+
+[code block]
+
+The `content` field holds the raw MDX string — we don't serialize it ahead of time because `next-mdx-remote/rsc` handles compilation inside the server component. That distinction matters: the RSC version compiles on the server during rendering, not during a separate build step.
+
+## Content layer
+
+All the filesystem logic lives in one file. Two functions, no abstractions, no class hierarchy. The file system is the database and `gray-matter` is the query engine.
+
+[code block]
+
+`getPostBySlug` returns `null` instead of throwing — the caller decides whether a missing post is a 404 or an error. We're reading files synchronously because this runs server-side during static generation; there's no event loop to block, and `fs.readFileSync` is actually faster than its async counterpart for small files.
+
+## Blog listing page
+
+The listing page is an async server component. No `"use client"`, no `useEffect`, no loading states. It calls `getAllPosts()` at render time, and because Next.js statically generates App Router pages by default, this runs once at build time and outputs pure HTML.
+
+[code block]
+
+No data-fetching function to export, no serialization boundary to worry about, no hydration mismatch to debug. The component calls a function, gets data, renders JSX. This is what the App Router was designed for.
+
+If you've used `getStaticProps` in the Pages Router, this is the equivalent — except there's no props object, no serialization boundary, and no separate data-fetching layer. It's a better model once you stop looking for the hooks you're used to.
+
+## Article page
+
+The dynamic route needs three things: `generateStaticParams` to tell Next.js which slugs exist at build time, `generateMetadata` for SEO, and the page component itself that renders the MDX.
+
+[code block]
+
+The import is `next-mdx-remote/rsc` — not the default export. This tripped me up the first time. The default `next-mdx-remote` export is designed for the Pages Router: it serializes content in `getStaticProps` and hydrates it on the client.
+
+The `/rsc` export skips all of that — it compiles MDX on the server as part of the React render tree, which means zero client-side JavaScript for your content. The entire article ships as static HTML.
+
+Also note the `params` type: `Promise<{ slug: string }>`. Next.js 15+ made `params` asynchronous in layouts and pages, so you need to `await` it. If you forget, TypeScript will catch it — but the error message is confusing if you don't know what changed.
+
+> If `getPostBySlug` returns `null`, calling `notFound()` triggers Next.js's built-in 404 page. No try-catch, no error boundaries, no conditional renders.
+
+## Custom components
+
+This is the real payoff of MDX over plain markdown. You can pass React components into the renderer and use them directly in your `.mdx` files. A callout box, a responsive image with blur placeholder, a styled link — anything you can build in React, you can embed in your writing.
+
+### The components map
+
+Create a file that maps component names to their implementations. This is what `MDXRemote` uses to resolve JSX tags in your content.
+
+[code block]
+
+### A Callout component
+
+This is the component I use most. Tip boxes, warnings, info blocks — one component with a `type` prop.
+
+[code block]
+
+### Wiring it up
+
+Pass the components map to `MDXRemote` in your article page:
+
+[code block]
+
+Now your `.mdx` files can use these components without any imports:
+
+[code block]
+
+That's the entire value proposition of MDX in one example. Your content is markdown. Your interactive elements are React. They coexist in the same file, version-controlled in the same repo.
+
+You can add as many components as you want — charts, embedded demos, interactive quizzes — without any changes to your rendering pipeline. Add a component, add a key.
+
+## Styling the prose
+
+You've done the hard part — content loads, MDX compiles, components resolve. But if you preview the page right now, you'll notice the rendered HTML looks terrible. Headings have no margins, paragraphs run together, lists have no bullets. That's because Tailwind's preflight strips all default browser styles. The `@tailwindcss/typography` plugin adds them back with a single class.
+
+</Steps>
+
+That single `prose` class applies typographic defaults to every HTML element inside it — headings get proper sizing and spacing, paragraphs get readable line heights, lists get bullets, code blocks get backgrounds, links get underlines. It transforms raw HTML into something that actually looks like a blog post.
+
+The `max-w-none` override lets the container width be controlled by the parent instead of typography's default `65ch`.
+
+> The difference between a blog that looks amateur and one that looks professional is almost entirely typography. `@tailwindcss/typography` gets you 90% of the way there with zero custom CSS.
+
+---
+
+So here's what you've built: a blog where every post is a `.mdx` file in your repo, parsed by `gray-matter`, compiled by `next-mdx-remote`, rendered as a React Server Component, and deployed as static HTML. No database. No CMS. No vendor to migrate away from when they inevitably change their pricing or shut down their API.
+
+Content in git means version history, branch-based drafts, and PR reviews for your writing. Rendering in React means you can embed any component you can build. Static HTML output means it loads fast everywhere and costs almost nothing to host.
+
+From here, the natural next steps are syntax highlighting (look at [rehype-shiki](https://github.com/shikijs/shiki) — it's what I use), an [RSS feed](/blog/rss.xml) for subscribers, and maybe full-text search if your post count warrants it.
+
+If you're still getting your dev environment sorted, [my terminal setup guide](/blog/terminal-first-dev-setup) covers the tooling side. And if you're earlier in the journey — still figuring out whether to even learn to code — I wrote about [what I wish I'd known](/blog/what-i-wish-i-knew-before-learning-to-code) before starting.
+
+But the foundation is solid. Every piece of this system is a plain function or a React component — no framework magic, no generated code, no build step you don't understand. When something breaks (and it will), you'll know exactly where to look. That's the whole point.
+
+You own your content. Ship it.]]></content:encoded>
+            <author>hello@aayushbharti.in (Aayush Bharti)</author>
+            <category>nextjs</category>
+            <category>mdx</category>
+            <category>react</category>
+            <category>tutorial</category>
+            <enclosure url="https://aayushbharti.in/blog/how-to-build-a-blog-with-nextjs-and-mdx/cover.webp" length="0" type="image/webp"/>
+        </item>
+        <item>
+            <title><![CDATA[What I'd Tell Myself Before Learning to Code]]></title>
+            <link>https://aayushbharti.in/blog/what-i-wish-i-knew-before-learning-to-code</link>
+            <guid isPermaLink="false">https://aayushbharti.in/blog/what-i-wish-i-knew-before-learning-to-code</guid>
+            <pubDate>Thu, 05 Dec 2024 00:00:00 GMT</pubDate>
+            <description><![CDATA[The myths, mistakes, and mindset shifts that separate people who learn to code from people who quit. Hard-won lessons from my first two years. (10 min read)]]></description>
+            <content:encoded><![CDATA[I spent a Saturday afternoon in 2022 staring at a function I had written — forty lines of nested `if` statements that checked whether a user's input was a valid email. It worked. It passed the three test cases I had invented. I was proud of it until a friend looked at it and typed a single regex on one line that did the same thing.
+
+That moment captured everything wrong with how I was learning: I was writing code, but I wasn't learning to think in code. The gap between those two activities is where most beginners stall out, and nobody talks about it honestly. Nobody prepares you for the middle part — the six to twelve months where you can make things run but can't explain why they work.
+
+Here's what would have saved me months of thrashing.
+
+## The first month will lie to you
+
+There is a specific kind of high you get when your first program prints "Hello, World" or when your first webpage renders a styled heading. That feeling is real, and it is misleading. The early wins come fast because the problems are constrained: follow these steps, get this output. You're pattern-matching, not problem-solving.
+
+I remember the crash vividly. Three weeks into learning JavaScript, I could follow any tutorial and reproduce the result. Then I closed the tutorial, opened a blank file, and tried to build a simple calculator from scratch. Nothing. I couldn't figure out how to structure the logic without someone holding my hand through each step. The syntax was in my head, but the *thinking* wasn't.
+
+That gap — between recognizing code and producing code — is the first real wall. Experienced developers get stuck too, but they've built mental models for diagnosing problems. That intuition comes from hundreds of hours of writing bad code and fixing it. There is no shortcut through it.
+
+The danger of the first month is that it teaches you a pace of learning that won't hold. You learn `console.log` in five minutes. You do not learn asynchronous programming in five minutes. If you expect the same velocity throughout, you'll interpret the slowdown as personal failure rather than the natural shape of the curve.
+
+## Depth beats FOMO (and framework-hopping will wreck you)
+
+Tech Twitter (or whatever we're calling it now) is engineered to make you feel behind. A new framework drops every week. Some influencer declares that the tool you spent three months learning is dead. Resist the gravitational pull of novelty when you're still building fundamentals.
+
+I fell into this trap hard. During my first year, I touched React, Vue, Svelte, and started a brief fling with Angular before retreating in confusion. The result? I was mediocre at four frameworks instead of competent at one. Every switch reset my mental clock. I'd spend two weeks learning the paradigm, start feeling productive, see a shiny new thing, and jump ship.
+
+The accumulated knowledge from any single framework never compounded because I never stayed long enough. When I finally committed to React and stuck with it for six months straight — building projects, reading source code, understanding the component lifecycle at a level deeper than "it re-renders when state changes" — everything accelerated. Depth in one ecosystem teaches you transferable concepts. Breadth across five ecosystems teaches you setup commands.
+
+> Don't worry about knowing everything. Know one thing well, and the rest becomes learnable.
+
+Tutorial hell is the cousin of framework-hopping. Both feel productive. Both are avoidance strategies. The instructor is doing the hard cognitive work — deciding what to build, how to structure it, which problems to solve first. You're typing along.
+
+The fix is uncomfortable: build something before you're ready. Pick a project you care about and fumble through it. The fumbling is the learning. That's how I ended up [building this blog from scratch with MDX](/blog/build-a-blog-with-nextjs-and-mdx) — I learned more from that one project than from the previous dozen tutorials combined.
+
+![motivation](/blog/learning-programming/motivation.webp)
+
+## Motivation is a spark, systems are the engine
+
+I've never met a self-taught developer who was consistently motivated for two years straight. Motivation fluctuates. You'll have weeks where you code for four hours after work and weeks where opening VS Code feels like pulling teeth. The people who make it through aren't more motivated — they have better systems.
+
+Here's what worked for me when the initial excitement burned off:
+
+  
+  
+</Steps>
+
+Bootcamps accelerate by providing structure and deadlines, but they don't compress the hours required. You cannot shortcut pattern recognition. Be suspicious of anyone promising a six-figure salary after eight weeks of study — the realistic timeline from zero to employable is 12 to 24 months of consistent work.
+
+## You don't need math (probably)
+
+This myth stops more people from starting than any other. The belief that programming requires advanced mathematics is wrong for the vast majority of the industry.
+
+Some domains demand it — machine learning, computer graphics, cryptography. Most web development, API design, and automation rely on logic and problem decomposition, not linear algebra. I built full-stack applications for a year before I needed anything beyond arithmetic and boolean logic. Math can be learned later when your work demands it — and it sticks faster with a concrete application.
+
+![graduation](/blog/learning-programming/graduation.webp)
+
+## Code reviews will teach you faster than any course
+
+The single biggest accelerator in my learning wasn't a course, a book, or a YouTube playlist. It was the first time someone tore apart my pull request.
+
+I had submitted what I thought was clean code — a React component for a side project I was building with a friend. He left fourteen comments. Fourteen. He pointed out that I was mutating state directly, that my useEffect had a missing dependency (and explained why that mattered), that I had hardcoded values that should be constants, and that my variable names read like someone naming pets rather than describing data.
+
+I was embarrassed for about an hour. Then I fixed everything, re-read the comments, and realized I had learned more from that single review than from the previous month of solo study.
+
+Code review exposes blind spots you don't know you have. When you're learning alone, you develop habits — some good, some terrible — and without external feedback, the terrible ones calcify. Getting reviewed forces you to articulate *why* you made a choice. And reviewing other people's code, even when you're new, trains your ability to read unfamiliar codebases.
+
+Start before you feel ready. Small open-source PRs, questions instead of assertions — "Why did you choose X over Y?" teaches you more than silently reading.
+
+## The "no experience" loop is solvable
+
+"We need someone with experience." "How do I get experience without a job?" This loop sounds inescapable, and it isn't.
+
+Companies hire for demonstrated ability, not employment history. Build projects that solve real problems — not todo apps, but tools you'd actually use. Contribute to open source; even documentation fixes count because they show you can navigate a real codebase and communicate with maintainers.
+
+When I built and documented my [terminal-first dev setup](/blog/terminal-first-dev-setup), writing about my tooling choices taught me more than months of passive use. A portfolio with three well-documented projects beats a resume with ten buzzwords.
+
+![community](/blog/learning-programming/community.webp)
+
+## AI is a power tool, not a replacement for understanding
+
+This section didn't exist two years ago. Now it's mandatory.
+
+GitHub Copilot and ChatGPT have fundamentally changed what it feels like to learn to code. You can describe a problem in English and get working code back in seconds. This is extraordinary. It is also a trap if you don't use it carefully.
+
+I've caught myself copy-pasting AI-generated code without understanding what it does. It runs, the tests pass, you move on — then something breaks and you're staring at code you can't debug because you never understood it. A new flavor of tutorial hell, except infinite and personalized.
+
+> Copy-pasting AI output without understanding it is tutorial hell with better autocomplete.
+
+Here's the line I try to hold: use AI to get *unstuck*, not to avoid *thinking*. Copilot saving me a trip to the docs for a TypeScript utility type? Useful. Asking ChatGPT to "build me an authentication system" and dropping the result into my project? That's outsourcing the learning.
+
+The goal isn't shipping code — it's becoming someone who can ship code without the crutch. AI raises the floor, but it doesn't raise the ceiling unless you understand the output well enough to modify and debug it. Before you commit AI-generated code: can you explain every line? Can you modify it without re-prompting? If not, you haven't learned — you've delegated.
+
+## The Dunning-Kruger curve is real, and the valley is where growth lives
+
+This graph captures the learning arc better than any advice thread I've read.
+
+![dunning](/blog/learning-programming/dunning-kruger.jpg)
+
+You start overconfident — "I built a website in a weekend, how hard can this be?" Then you hit real problems: asynchronous code that behaves in ways you can't predict, state management that spirals, deployment pipelines that break silently. Confidence craters. You enter the valley where you know enough to see how much you don't know, and it feels worse than the beginning because at least the beginning had momentum.
+
+The valley is where most people quit. It's also where the actual learning happens, because you're finally encountering problems complex enough to force deep understanding. The inflection point comes when debugging stops feeling like magic and starts feeling like detective work — when you read an error message and immediately know which file to open, which assumption to question, which log to check.
+
+You don't cross that threshold by watching someone else debug. You cross it by debugging your own broken code at 11 PM, tracing a null reference through four function calls, and finally understanding why your data was undefined. That specific frustration is the learning. Every resolved bug deposits a small amount of pattern recognition that compounds over years.
+
+The middle part — where you can write code that runs but can't explain why — doesn't last forever. It feels permanent while you're in it. The developers you admire went through it. They didn't have a secret; they had time and stubbornness.
+
+If you're in the valley right now, the only difference between you and the people who made it through is that they didn't stop. They built systems that kept them writing code on the days they didn't want to. The inflection point is coming — you won't recognize it when it arrives, only months later when the problems that used to paralyze you feel routine.]]></content:encoded>
+            <author>hello@aayushbharti.in (Aayush Bharti)</author>
+            <category>career</category>
+            <category>learning</category>
+            <category>developer-mindset</category>
+            <enclosure url="https://aayushbharti.in/blog/learning-programming/cover.webp" length="0" type="image/webp"/>
+        </item>
+    </channel>
+</rss>
