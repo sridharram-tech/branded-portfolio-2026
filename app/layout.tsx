@@ -1,57 +1,190 @@
-import type { Metadata, Viewport } from "next";
-import AppControls from "@/components/AppControls";
+import type { Metadata } from "next";
+import localFont from "next/font/local";
+import "./globals.css";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import "./globals.css";
+
+// ─── Fonts (matching aayushbharti.in exactly) ────────────────────────────────
+
+const outfit = localFont({
+	src: [
+		{
+			path: "../public/fonts/1b99372b3eaef0c8-s.p.0gx2haw2tmll8.woff2",
+			weight: "100 900",
+		},
+	],
+	variable: "--font-outfit",
+	display: "swap",
+	preload: true,
+});
+
+const instrumentSerif = localFont({
+	src: [
+		{
+			path: "../public/fonts/7ebf22b5a21034f8-s.p.10_7676vm7pyy.woff2",
+			weight: "400",
+			style: "italic",
+		},
+	],
+	variable: "--font-instrument-serif",
+	display: "swap",
+	preload: true,
+});
+
+const bluuNext = localFont({
+	src: [
+		{
+			path: "../public/fonts/BluuNext Bold Webfont-s.p.0_yni1zjlxnn~.woff2",
+			weight: "700",
+		},
+	],
+	variable: "--font-bluu-next",
+	display: "swap",
+	preload: true,
+});
+
+const coreMono = localFont({
+	src: [
+		{
+			path: "../public/fonts/CoreMono_Beta01Regular-s.p.08.4jtpzlsfcv.woff2",
+			weight: "400",
+		},
+	],
+	variable: "--font-core-mono",
+	display: "swap",
+	preload: true,
+});
+
+const eInstrument = localFont({
+	src: [
+		{
+			path: "../public/fonts/e41d5df559864f9e-s.p.0gq7fw9.sy_5..woff2",
+			weight: "400",
+		},
+	],
+	variable: "--font-e-instrument",
+	display: "swap",
+});
+
+// ─── Metadata ────────────────────────────────────────────────────────────────
 
 export const metadata: Metadata = {
-	title: "Sridhar Ram | Full-Stack Architect & Solo-preneur",
+	title: {
+		default: "Sridhar Ram — Full Stack Developer & Design Engineer",
+		template: "%s | Sridhar Ram",
+	},
 	description:
-		"Full-Stack Architect & Solo-preneur crafting premium Next.js systems, high-speed Tauri utilities, and optimized Cloudflare database architectures.",
+		"Full-stack developer passionate about creating dynamic web experiences. Specialising in React, Next.js, TypeScript, and Node.js.",
+	keywords: [
+		"Sridhar Ram",
+		"Full Stack Developer",
+		"Design Engineer",
+		"React",
+		"Next.js",
+		"TypeScript",
+		"Node.js",
+		"Portfolio",
+	],
+	authors: [{ name: "Sridhar Ram" }],
+	creator: "Sridhar Ram",
+	metadataBase: new URL("https://sridharram.dev"),
+	openGraph: {
+		type: "website",
+		locale: "en_US",
+		url: "https://sridharram.dev",
+		title: "Sridhar Ram — Full Stack Developer & Design Engineer",
+		description:
+			"Full-stack developer passionate about creating dynamic web experiences.",
+		siteName: "Sridhar Ram",
+	},
+	twitter: {
+		card: "summary_large_image",
+		title: "Sridhar Ram — Full Stack Developer & Design Engineer",
+		description:
+			"Full-stack developer passionate about creating dynamic web experiences.",
+		creator: "@sridharram",
+	},
+	robots: {
+		index: true,
+		follow: true,
+		googleBot: {
+			index: true,
+			follow: true,
+			"max-video-preview": -1,
+			"max-image-preview": "large",
+			"max-snippet": -1,
+		},
+	},
 };
 
-export const viewport: Viewport = {
-	width: "device-width",
-	initialScale: 1,
-	viewportFit: "cover",
-	themeColor: [
-		{ media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
-		{ media: "(prefers-color-scheme: light)", color: "#F3F2F8" },
-	],
-};
+// ─── Root Layout ──────────────────────────────────────────────────────────────
 
 export default function RootLayout({
 	children,
-}: {
+}: Readonly<{
 	children: React.ReactNode;
-}) {
+}>) {
 	return (
-		<html lang="en" className="dark">
+		<html lang="en" suppressHydrationWarning>
 			<head>
-				<style>{`
-					html {
-						scrollbar-gutter: stable !important;
-					}
-				`}</style>
-			</head>
-			<body className="relative min-h-screen bg-[#F3F2F8] text-black antialiased selection:bg-black selection:text-white dark:bg-[#0d0d0f] dark:text-white dark:selection:bg-white dark:selection:text-black outfit_9edc4f9a-module__h4ISCa__className instrument_serif_a3003299-module__pcxXmG__variable coremono_1fbee0fa-module__3mUzJW__variable bluunext_b9b1799-module__banvuW__variable">
-				{/* Background Ambient Glow */}
-				<div
-					aria-hidden="true"
-					className="pointer-events-none fixed left-0 z-40 w-full select-none from-transparent to-[#f5f4f330] dark:to-[#0d0d0f]/80 bg-linear-to-t"
-					style={{ top: 0, height: "150px", WebkitUserSelect: "none" }}
+				{/* Preload woff2 fonts exactly as source does */}
+				<link
+					rel="preload"
+					href="/fonts/1b99372b3eaef0c8-s.p.0gx2haw2tmll8.woff2"
+					as="font"
+					crossOrigin=""
+					type="font/woff2"
 				/>
-
-				{/* Environment Protections Trigger */}
-				<AppControls />
-
-				{/* Header Nav Pill */}
+				<link
+					rel="preload"
+					href="/fonts/7ebf22b5a21034f8-s.p.10_7676vm7pyy.woff2"
+					as="font"
+					crossOrigin=""
+					type="font/woff2"
+				/>
+				<link
+					rel="preload"
+					href="/fonts/BluuNext%20Bold%20Webfont-s.p.0_yni1zjlxnn~.woff2"
+					as="font"
+					crossOrigin=""
+					type="font/woff2"
+				/>
+				<link
+					rel="preload"
+					href="/fonts/CoreMono_Beta01Regular-s.p.08.4jtpzlsfcv.woff2"
+					as="font"
+					crossOrigin=""
+					type="font/woff2"
+				/>
+				<link
+					rel="preload"
+					href="/fonts/e41d5df559864f9e-s.p.0gq7fw9.sy_5..woff2"
+					as="font"
+					crossOrigin=""
+					type="font/woff2"
+				/>
+			</head>
+			{/*
+        Body classes exactly matching source:
+        bg-[#F3F2F8] dark:bg-black relative h-full antialiased
+        selection:bg-black selection:text-white
+        dark:selection:bg-white dark:selection:text-black
+      */}
+			<body
+				className={`
+          relative h-full antialiased
+          bg-[#F3F2F8] dark:bg-black
+          selection:bg-black selection:text-white
+          dark:selection:bg-white dark:selection:text-black
+          ${outfit.className}
+          ${instrumentSerif.variable}
+          ${bluuNext.variable}
+          ${coreMono.variable}
+          ${eInstrument.variable}
+        `}
+			>
 				<Navbar />
-
-				{/* Page Content Body */}
-				<main className="relative pt-24 pb-12">{children}</main>
-
-				{/* Footer Copyright */}
+				<main>{children}</main>
 				<Footer />
 			</body>
 		</html>
