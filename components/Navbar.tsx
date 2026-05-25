@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
-// Exact SVG logo from aayushbharti.in source
+// ─── BRAND LOGO ───────────────────────────────────────────────────────────────
 const BrandLogo = () => (
 	<svg
-		className="size-7 transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-95"
+		className="size-7.5 transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-95"
 		viewBox="0 0 5350 5350"
 		xmlns="http://www.w3.org/2000/svg"
 	>
@@ -22,22 +22,150 @@ const BrandLogo = () => (
 	</svg>
 );
 
-const navLinks = [
+// ─── NAV CONFIG ───────────────────────────────────────────────────────────────
+const primaryLinks = [
 	{ href: "/", label: "Home" },
 	{ href: "/about", label: "About" },
 	{ href: "/projects", label: "Work" },
 	{ href: "/blog", label: "Blog" },
-	{ href: "/guestbook", label: "Guestbook" },
 ];
 
-// Floating Pill Nav — exact match from source
-function FloatingNav() {
+// "More" mega-menu card links (top 2 with images)
+const moreCardLinks = [
+	{
+		href: "/guestbook",
+		label: "Guestbook",
+		desc: "Let me know you were here",
+		img: "/images/guestbook-card.webp",
+	},
+	{
+		href: "/bucket-list",
+		label: "Bucket List",
+		desc: "Things to do at least once in my life",
+		img: "/images/bucket-list-card.webp",
+	},
+];
+
+// "More" mega-menu icon links (right column)
+const moreIconLinks = [
+	{
+		href: "/links",
+		label: "Links",
+		desc: "All my links are here",
+		icon: (
+			<svg viewBox="0 0 256 256" fill="currentColor" className="size-4">
+				<path d="M117.17,139.17a53.28,53.28,0,0,0,75.66,0l28.29-28.28A53.31,53.31,0,0,0,145.55,35.3L131.42,49.43a8,8,0,1,0,11.31,11.31l14.14-14.13a37.31,37.31,0,0,1,52.74,52.74L181.32,127.7a37.28,37.28,0,0,1-52.74,0,8,8,0,0,0-11.41,11.47Zm21.17-22.51a8,8,0,0,0,11.32,0,37.31,37.31,0,0,1,52.74,0l28.29,28.28A37.31,37.31,0,0,1,177.95,197.7L163.82,183.57a8,8,0,1,0-11.31,11.31l14.13,14.14a53.31,53.31,0,0,0,75.37-75.37L213.72,105.37a53.28,53.28,0,0,0-75.66,0A8,8,0,0,0,138.34,116.66Z" />
+			</svg>
+		),
+	},
+	{
+		href: "/uses",
+		label: "Uses",
+		desc: "A peek into my digital...",
+		icon: (
+			<svg viewBox="0 0 256 256" fill="currentColor" className="size-4">
+				<path d="M221.68,90.68,181.17,50.16a23.92,23.92,0,0,0-33.94,0L50.17,147.22a24.11,24.11,0,0,0,0,33.94L90.68,221.68A23.94,23.94,0,0,0,107.64,228a24,24,0,0,0,17-7l97.06-97.06A24.11,24.11,0,0,0,221.68,90.68ZM108.79,208A8.07,8.07,0,0,1,97.34,208L56.82,167.46a8,8,0,0,1,0-11.31l65-65,51.44,51.44ZM209.94,209.94a8,8,0,0,1-11.31,0,8,8,0,1,0,0,11.31,8,8,0,0,0,11.31-11.31Z" />
+			</svg>
+		),
+	},
+	{
+		href: "/attribution",
+		label: "Attribution",
+		desc: "Journey to create this site",
+		icon: (
+			<svg viewBox="0 0 256 256" fill="currentColor" className="size-4">
+				<path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8V112a8,8,0,0,1-16,0V91.31l-58.35,58.34a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z" />
+			</svg>
+		),
+	},
+];
+
+// ─── MORE MEGA DROPDOWN ───────────────────────────────────────────────────────
+function MoreDropdown({ onClose }: { onClose: () => void }) {
+	return (
+		<div
+			className="absolute left-1/2 top-full mt-2 w-[520px] -translate-x-1/2 rounded-2xl border border-neutral-200/80 bg-white/95 shadow-xl backdrop-blur-2xl dark:border-neutral-700/60 dark:bg-neutral-900/95"
+			style={{ zIndex: 9999 }}
+		>
+			<div className="grid grid-cols-[1fr_1fr_auto] gap-0 p-2">
+				{/* Image cards */}
+				{moreCardLinks.map((card) => (
+					<Link
+						key={card.href}
+						href={card.href}
+						onClick={onClose}
+						className="group relative m-1 overflow-hidden rounded-xl"
+					>
+						<div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-neutral-800">
+							{/* Gradient fallback background */}
+							<div className="absolute inset-0 bg-gradient-to-br from-neutral-700 to-neutral-900" />
+							<div className="absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/20 to-transparent p-3">
+								<p className="font-bluu text-base font-bold text-white">
+									{card.label}
+								</p>
+								<p className="text-xs text-white/80 leading-snug">
+									{card.desc}
+								</p>
+							</div>
+						</div>
+					</Link>
+				))}
+
+				{/* Right column icon links */}
+				<div className="flex flex-col gap-1 m-1 min-w-[150px]">
+					{moreIconLinks.map((link) => (
+						<Link
+							key={link.href}
+							href={link.href}
+							onClick={onClose}
+							className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800 transition-colors"
+						>
+							<span className="flex size-8 items-center justify-center rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 shrink-0">
+								{link.icon}
+							</span>
+							<div className="min-w-0">
+								<p className="font-medium text-sm">{link.label}</p>
+								<p className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
+									{link.desc}
+								</p>
+							</div>
+						</Link>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+}
+
+// ─── FLOATING NAV PILL ────────────────────────────────────────────────────────
+function FloatingNav({ onOpenSearch }: { onOpenSearch: () => void }) {
 	const pathname = usePathname();
+	const router = useRouter();
 	const [mounted, setMounted] = useState(false);
+	const [moreOpen, setMoreOpen] = useState(false);
+	const moreRef = useRef<HTMLLIElement>(null);
 
 	useEffect(() => {
 		setMounted(true);
 	}, []);
+
+	// Close dropdown on outside click
+	useEffect(() => {
+		if (!moreOpen) return;
+		function handleClick(e: MouseEvent) {
+			if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+				setMoreOpen(false);
+			}
+		}
+		document.addEventListener("mousedown", handleClick);
+		return () => document.removeEventListener("mousedown", handleClick);
+	}, [moreOpen]);
+
+	// Close on route change
+	// biome-ignore lint/correctness/useExhaustiveDependencies: intentional — reset on route change
+	useEffect(() => {
+		setMoreOpen(false);
+	}, [pathname]);
 
 	return (
 		<div
@@ -48,17 +176,21 @@ function FloatingNav() {
 				transition: "opacity 0.4s ease, transform 0.4s ease",
 			}}
 		>
-			<ul className="relative flex min-h-10 items-center justify-center gap-2 rounded-[22px] bg-white/50 px-4 py-1 shadow-border backdrop-blur-2xl dark:bg-white/10">
-				{navLinks.map((link) => {
-					const isActive = pathname === link.href;
+			<ul className="relative flex min-h-10 items-center justify-center gap-1 rounded-[22px] bg-white/60 px-2 py-1 shadow-[0_0_0_1px_rgba(0,0,0,0.08)] backdrop-blur-2xl dark:bg-white/10 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.10)]">
+				{/* Primary links */}
+				{primaryLinks.map((link) => {
+					const isActive =
+						link.href === "/"
+							? pathname === "/"
+							: pathname.startsWith(link.href);
 					return (
 						<li key={link.href} className="list-none">
 							<Link
 								href={link.href}
-								className={`block px-2 py-1.5 text-sm transition-colors duration-200 ${
+								className={`block rounded-[14px] px-3 py-1.5 text-sm transition-all duration-200 ${
 									isActive
-										? "font-medium text-black dark:text-white"
-										: "font-normal text-neutral-700 dark:text-white/70 hover:text-black dark:hover:text-white"
+										? "bg-neutral-900 font-medium text-white dark:bg-white dark:text-black"
+										: "font-normal text-neutral-700 hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10"
 								}`}
 							>
 								{link.label}
@@ -66,75 +198,154 @@ function FloatingNav() {
 						</li>
 					);
 				})}
+
+				{/* More dropdown button */}
+				<li ref={moreRef} className="relative list-none">
+					<button
+						type="button"
+						onClick={() => setMoreOpen((v) => !v)}
+						className={`flex items-center gap-1 rounded-[14px] px-3 py-1.5 text-sm transition-all duration-200 ${
+							moreOpen
+								? "bg-neutral-900 font-medium text-white dark:bg-white dark:text-black"
+								: "font-normal text-neutral-700 hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10"
+						}`}
+					>
+						More
+						<svg
+							className={`size-3.5 transition-transform duration-200 ${moreOpen ? "rotate-180" : ""}`}
+							fill="none"
+							viewBox="0 0 24 24"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path
+								d="M6 9l6 6 6-6"
+								stroke="currentColor"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								strokeWidth="2"
+							/>
+						</svg>
+					</button>
+					{moreOpen && <MoreDropdown onClose={() => setMoreOpen(false)} />}
+				</li>
+
+				{/* Book a Call */}
+				<li className="list-none">
+					<Link
+						href="/contact"
+						className={`block rounded-[14px] px-3 py-1.5 text-sm font-normal transition-all duration-200 ${
+							pathname === "/contact"
+								? "bg-neutral-900 font-medium text-white dark:bg-white dark:text-black"
+								: "text-neutral-700 hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10"
+						}`}
+					>
+						Book a Call
+					</Link>
+				</li>
 			</ul>
 		</div>
 	);
 }
 
-// Search / Cmd+K button — exact from source
-function SearchButton() {
+// ─── THEME TOGGLE ─────────────────────────────────────────────────────────────
+function ThemeToggle() {
+	const [isDark, setIsDark] = useState(false);
+	const [mounted, setMounted] = useState(false);
+
+	useEffect(() => {
+		setMounted(true);
+		setIsDark(document.documentElement.classList.contains("dark"));
+	}, []);
+
+	const toggle = () => {
+		const next = !isDark;
+		setIsDark(next);
+		document.documentElement.classList.toggle("dark", next);
+		localStorage.setItem("theme", next ? "dark" : "light");
+	};
+
+	if (!mounted) return null;
+
 	return (
 		<button
-			aria-label="Open search (⌘K)"
-			className="relative hidden size-9 cursor-pointer items-center justify-center rounded-md text-neutral-700 transition-colors duration-150 hover:text-neutral-900 active:scale-95 md:inline-flex dark:text-white/85 dark:hover:text-white mt-0.5 delay-200"
 			type="button"
+			aria-label="Toggle dark mode"
+			onClick={toggle}
+			className="relative flex size-9 cursor-pointer items-center justify-center rounded-full text-neutral-700 transition-colors duration-150 hover:bg-black/5 hover:text-neutral-900 active:scale-95 dark:text-white/85 dark:hover:bg-white/10 dark:hover:text-white"
 		>
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				width="1em"
-				height="1em"
-				fill="currentColor"
-				viewBox="0 0 256 256"
-				className="size-6"
-			>
-				<path
-					d="M208,76h0a28,28,0,0,1-28,28H152V76a28,28,0,0,1,28-28h0A28,28,0,0,1,208,76ZM76,48h0A28,28,0,0,0,48,76h0a28,28,0,0,0,28,28h28V76A28,28,0,0,0,76,48ZM180,152H152v28a28,28,0,0,0,28,28h0a28,28,0,0,0,28-28h0A28,28,0,0,0,180,152ZM48,180h0a28,28,0,0,0,28,28h0a28,28,0,0,0,28-28V152H76A28,28,0,0,0,48,180Z"
-					opacity="0.2"
-				/>
-				<path d="M180,144H160V112h20a36,36,0,1,0-36-36V96H112V76a36,36,0,1,0-36,36H96v32H76a36,36,0,1,0,36,36V160h32v20a36,36,0,1,0,36-36ZM160,76a20,20,0,1,1,20,20H160ZM56,76a20,20,0,0,1,40,0V96H76A20,20,0,0,1,56,76ZM96,180a20,20,0,1,1-20-20H96Zm16-68h32v32H112Zm68,88a20,20,0,0,1-20-20V160h20a20,20,0,0,1,0,40Z" />
-			</svg>
+			{isDark ? (
+				// Sun icon
+				<svg className="size-4.5" fill="currentColor" viewBox="0 0 256 256">
+					<path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z" />
+				</svg>
+			) : (
+				// Moon icon
+				<svg className="size-4.5" fill="currentColor" viewBox="0 0 256 256">
+					<path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z" />
+				</svg>
+			)}
 		</button>
 	);
 }
 
-export default function Navbar() {
+// ─── MAIN NAVBAR ──────────────────────────────────────────────────────────────
+export default function Navbar({
+	onOpenSearch,
+}: {
+	onOpenSearch?: () => void;
+}) {
+	const handleSearch = onOpenSearch ?? (() => {});
+
 	return (
 		<>
-			{/* Frosted top blur bar — exact from source */}
+			{/* Frosted top fade - behind the nav content */}
 			<div
 				aria-hidden="true"
-				className="pointer-events-none fixed left-0 z-40 w-full select-none from-transparent to-[#f5f4f330] dark:to-black/80 bg-linear-to-t"
+				className="pointer-events-none fixed inset-x-0 top-0 z-[4999] h-28 select-none"
 				style={{
-					top: 0,
-					height: "150px",
-					maskImage: "linear-gradient(to bottom, black 50%, transparent)",
-					WebkitMaskImage: "linear-gradient(to bottom, black 50%, transparent)",
-					backdropFilter: "blur(5px)",
-					WebkitBackdropFilter: "blur(5px)",
-					userSelect: "none",
-					WebkitUserSelect: "none",
+					background:
+						"linear-gradient(to bottom, var(--bg-fade-color, #F3F2F8) 0%, transparent 100%)",
+					maskImage: "linear-gradient(to bottom, black 40%, transparent 100%)",
+					WebkitMaskImage:
+						"linear-gradient(to bottom, black 40%, transparent 100%)",
 				}}
 			/>
 
 			{/* Fixed header */}
 			<header className="fixed top-2.5 z-[5000] w-full md:top-4">
-				<nav className="container flex items-start py-1.5">
-					{/* Logo — hidden on mobile, shown on md+ */}
+				<nav className="container flex items-center py-1.5">
+					{/* Logo */}
 					<Link
 						aria-label="Homepage"
-						className="mt-1.5 hidden size-8 md:block"
+						className="mt-0.5 mr-2 hidden shrink-0 md:block"
 						href="/"
 					>
 						<BrandLogo />
 					</Link>
 
 					{/* Center floating pill */}
-					<div className="relative flex justify-center mx-auto">
-						<FloatingNav />
+					<div className="flex-1 flex justify-center">
+						<FloatingNav onOpenSearch={handleSearch} />
 					</div>
 
-					{/* Search button */}
-					<SearchButton />
+					{/* Right: theme toggle + search */}
+					<div className="hidden items-center gap-1 md:flex shrink-0">
+						<ThemeToggle />
+						<button
+							aria-label="Open search (⌘K)"
+							className="relative flex size-9 cursor-pointer items-center justify-center rounded-full text-neutral-700 transition-colors duration-150 hover:bg-black/5 hover:text-neutral-900 active:scale-95 dark:text-white/85 dark:hover:bg-white/10 dark:hover:text-white"
+							type="button"
+							onClick={handleSearch}
+						>
+							<svg
+								fill="currentColor"
+								viewBox="0 0 256 256"
+								className="size-[18px]"
+							>
+								<path d="M229.66,218.34l-50.07-50.06a88.21,88.21,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
+							</svg>
+						</button>
+					</div>
 				</nav>
 			</header>
 		</>

@@ -98,9 +98,7 @@ export default function ProjectsPage() {
 													</div>
 													<Link
 														className="group flex items-center gap-2"
-														href={project.liveUrl ?? "#"}
-														target={project.liveUrl ? "_blank" : undefined}
-														rel={project.liveUrl ? "noreferrer" : undefined}
+														href={`/projects/${project.id}`}
 													>
 														<h2 className="font-bluu font-bold text-2xl text-neutral-900 leading-tight dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
 															{project.title}

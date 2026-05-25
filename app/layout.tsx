@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import AppShell from "@/components/AppShell";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
 
 // ─── Fonts (matching aayushbharti.in exactly) ────────────────────────────────
 
@@ -183,7 +183,7 @@ export default function RootLayout({
           ${eInstrument.variable}
         `}
 			>
-				<Navbar />
+				<AppShell />
 				<main>{children}</main>
 				<Footer />
 			</body>

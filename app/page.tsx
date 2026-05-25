@@ -740,9 +740,7 @@ export default function HomePage() {
 								</span>
 								<div className="h-px w-4 bg-neutral-200 dark:bg-neutral-800 shrink-0 hidden sm:block" />
 								<Link
-									href={project.liveUrl ?? `/projects#${project.id}`}
-									target={project.liveUrl ? "_blank" : undefined}
-									rel={project.liveUrl ? "noreferrer" : undefined}
+									href={`/projects/${project.id}`}
 									className="group font-bluu font-bold text-xl md:text-2xl text-neutral-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors truncate"
 								>
 									{project.title}

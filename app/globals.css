@@ -104,6 +104,7 @@
   --radius: 0.625rem;
   --primary: #4f46e5;
   --shadow-border: 0 0 0 1px rgba(0,0,0,0.08);
+  --bg-fade-color: #F3F2F8;
 }
 
 .dark {
@@ -114,6 +115,7 @@
   --border: rgba(255,255,255,0.10);
   --ring: rgba(255,255,255,0.3);
   --shadow-border: 0 0 0 1px rgba(255,255,255,0.10);
+  --bg-fade-color: #000000;
 }
 
 /* ============================================================
