@@ -7,7 +7,14 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**", "!public", "!node_modules", "!.next", "!pnpm-lock.yaml"]
+		"includes": [
+			"**",
+			"!public",
+			"!node_modules",
+			"!.next",
+			"!pnpm-lock.yaml",
+			"!**/*.css"
+		]
 	},
 	"formatter": {
 		"enabled": true,
