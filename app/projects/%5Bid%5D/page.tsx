@@ -69,7 +69,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 
 				{/* Explanatory Long Description */}
 				<div className="flex flex-col gap-6 text-neutral-700 dark:text-neutral-300 font-light leading-relaxed text-base md:text-lg">
-					<p>{project.longDescription || project.description}</p>
+					<p>{project.description}</p>
 					<p>
 						This utility is engineered strictly under optimal Next.js 15
 						standards. It incorporates strict type checks, custom styling
@@ -83,7 +83,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 					<div className="flex items-center gap-4">
 						{project.githubUrl && (
 							<a
-								href={`https://${project.githubUrl}`}
+								href={project.githubUrl}
 								target="_blank"
 								rel="noreferrer"
 								className="px-5 py-2 rounded-full font-medium text-xs bg-neutral-100 text-neutral-800 hover:bg-neutral-200 transition-all dark:bg-white/5 dark:text-neutral-300 dark:hover:bg-white/10"
@@ -93,7 +93,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 						)}
 						{project.liveUrl && (
 							<a
-								href={`https://${project.liveUrl}`}
+								href={project.liveUrl}
 								target="_blank"
 								rel="noreferrer"
 								className="px-5 py-2 rounded-full font-medium text-xs bg-black text-white hover:bg-neutral-800 transition-all dark:bg-white dark:text-black dark:hover:bg-neutral-200"

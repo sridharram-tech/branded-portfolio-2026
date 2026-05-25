@@ -50,7 +50,7 @@ export default async function BlogDetailPage({ params }: Props) {
 					<h2 className="font-bluu text-2xl text-neutral-900 dark:text-white mb-4 mt-6">
 						Overview
 					</h2>
-					<p>{post.summary}</p>
+					<p>{post.excerpt}</p>
 					<p className="mt-4">
 						To optimize page loads and ensure standard, longevity-ready
 						rendering paths, this article's contents run natively under Next.js

@@ -70,39 +70,39 @@ const eInstrument = localFont({
 
 export const metadata: Metadata = {
 	title: {
-		default: "Sridhar Ram — Full Stack Developer & Design Engineer",
-		template: "%s | Sridhar Ram",
+		default: "Aayush Bharti - Developer, Freelancer & Problem Solver",
+		template: "%s | Aayush Bharti",
 	},
 	description:
-		"Full-stack developer passionate about creating dynamic web experiences. Specialising in React, Next.js, TypeScript, and Node.js.",
+		"Full-stack developer passionate about creating dynamic web experiences. From frontend to backend, I thrive on solving complex problems with clean, efficient code.",
 	keywords: [
-		"Sridhar Ram",
+		"Aayush Bharti",
 		"Full Stack Developer",
-		"Design Engineer",
+		"Freelancer",
 		"React",
 		"Next.js",
 		"TypeScript",
 		"Node.js",
 		"Portfolio",
 	],
-	authors: [{ name: "Sridhar Ram" }],
-	creator: "Sridhar Ram",
-	metadataBase: new URL("https://sridharram.dev"),
+	authors: [{ name: "Aayush Bharti" }],
+	creator: "Aayush Bharti",
+	metadataBase: new URL("https://aayushbharti.in"),
 	openGraph: {
 		type: "website",
 		locale: "en_US",
-		url: "https://sridharram.dev",
-		title: "Sridhar Ram — Full Stack Developer & Design Engineer",
+		url: "https://aayushbharti.in",
+		title: "Aayush Bharti - Developer, Freelancer & Problem Solver",
 		description:
 			"Full-stack developer passionate about creating dynamic web experiences.",
-		siteName: "Sridhar Ram",
+		siteName: "Aayush Bharti",
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Sridhar Ram — Full Stack Developer & Design Engineer",
+		title: "Aayush Bharti - Developer, Freelancer & Problem Solver",
 		description:
 			"Full-stack developer passionate about creating dynamic web experiences.",
-		creator: "@sridharram",
+		creator: "@aayushbharti",
 	},
 	robots: {
 		index: true,

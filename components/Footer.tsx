@@ -1,108 +1,228 @@
 import Link from "next/link";
+import { portfolioConfig } from "@/config/portfolio";
 
-const socialLinks = [
-	{
-		label: "GitHub",
-		href: "https://github.com/sridharram-tech",
-		icon: (
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				fill="currentColor"
-				viewBox="0 0 256 256"
-				className="size-4"
-			>
-				<path
-					d="M208,104v8a48,48,0,0,1-48,48H136a32,32,0,0,1,32,32v40H104V192a32,32,0,0,1,32-32H112a48,48,0,0,1-48-48v-8a49.28,49.28,0,0,1,8.51-27.3A51.92,51.92,0,0,1,76,32a52,52,0,0,1,43.83,24h32.34A52,52,0,0,1,196,32a51.92,51.92,0,0,1,3.49,44.7A49.28,49.28,0,0,1,208,104Z"
-					opacity="0.2"
-				/>
-				<path d="M208.3,75.68A59.74,59.74,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58,58,0,0,0,208.3,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.76,41.76,0,0,1,200,104Z" />
-			</svg>
-		),
-	},
-	{
-		label: "LinkedIn",
-		href: "https://linkedin.com/in/sridharram",
-		icon: (
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				fill="currentColor"
-				viewBox="0 0 256 256"
-				className="size-4"
-			>
-				<path
-					d="M224,40V216a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8H216A8,8,0,0,1,224,40Z"
-					opacity="0.2"
-				/>
-				<path d="M216,24H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V40A16,16,0,0,0,216,24Zm0,192H40V40H216V216ZM96,112v64a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0Zm88,28v36a8,8,0,0,1-16,0V140a20,20,0,0,0-40,0v36a8,8,0,0,1-16,0V112a8,8,0,0,1,15.79-1.78A36,36,0,0,1,184,140ZM100,84A12,12,0,1,1,88,72,12,12,0,0,1,100,84Z" />
-			</svg>
-		),
-	},
-	{
-		label: "X (Twitter)",
-		href: "https://x.com/sridharram",
-		icon: (
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				fill="currentColor"
-				viewBox="0 0 256 256"
-				className="size-4"
-			>
-				<path d="M208,216H160L48,40H96Z" opacity="0.2" />
-				<path d="M214.75,211.71l-62.6-98.38,61.77-67.95a8,8,0,0,0-11.84-10.76L143.24,99.34,102.75,35.71A8,8,0,0,0,96,32H48a8,8,0,0,0-6.75,12.3l62.6,98.37-61.77,68a8,8,0,1,0,11.84,10.76l58.84-64.72,40.49,63.63A8,8,0,0,0,160,224h48a8,8,0,0,0,6.75-12.29ZM164.39,208,62.57,48h29L193.43,208Z" />
-			</svg>
-		),
-	},
-];
+// ─── "OPEN TO WORK" SCROLLING MARQUEE ───────────────────────────────────────
+function OpenToWorkMarquee() {
+	const text = "OPEN TO WORK · ";
+	const repeated = text.repeat(8);
 
-const footerLinks = [
-	{ href: "/", label: "Home" },
-	{ href: "/about", label: "About" },
-	{ href: "/projects", label: "Work" },
-	{ href: "/blog", label: "Blog" },
-	{ href: "/guestbook", label: "Guestbook" },
-	{ href: "/uses", label: "Uses" },
-	{ href: "/contact", label: "Contact" },
-];
+	return (
+		<div className="relative flex w-full overflow-hidden border-y border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-950/50 py-3">
+			<div className="flex animate-marquee whitespace-nowrap">
+				{[repeated, repeated].map((chunk, i) => (
+					<span
+						// biome-ignore lint/suspicious/noArrayIndexKey: positional marquee duplicates
+						key={i}
+						className="inline-block font-mono text-xs font-medium tracking-[0.3em] text-neutral-500 dark:text-neutral-400 pr-4"
+					>
+						{chunk}
+					</span>
+				))}
+			</div>
+		</div>
+	);
+}
 
+// ─── CTA SECTION ────────────────────────────────────────────────────────────
+function ContactCTA() {
+	return (
+		<section className="relative w-full overflow-hidden py-20 bg-neutral-900 dark:bg-[#0d0d0f]">
+			<div className="container relative z-10 flex flex-col items-center gap-6 text-center">
+				{/* Label */}
+				<p className="font-mono text-xs uppercase tracking-[0.3em] text-neutral-400">
+					FROM CONCEPT TO CREATION
+				</p>
+
+				{/* Headline */}
+				<h2 className="font-instrument-serif text-5xl md:text-6xl text-white">
+					LET&apos;S MAKE IT HAPPEN!
+				</h2>
+
+				{/* Sub-text */}
+				<p className="max-w-md text-sm text-neutral-400 leading-relaxed">
+					I&apos;m available for full-time roles &amp; freelance projects. I
+					thrive on crafting dynamic web applications, and delivering seamless
+					user experiences.
+				</p>
+
+				{/* CTA */}
+				<Link
+					href="/contact"
+					className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-medium text-white backdrop-blur-sm transition-all duration-300 hover:bg-white hover:text-black"
+				>
+					Get In Touch
+					<svg
+						fill="none"
+						height="16"
+						viewBox="0 0 24 24"
+						width="16"
+						xmlns="http://www.w3.org/2000/svg"
+						className="group-hover:translate-x-0.5 transition-transform"
+					>
+						<path
+							d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"
+							stroke="currentColor"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							strokeWidth="1.5"
+						/>
+					</svg>
+				</Link>
+			</div>
+
+			{/* Decorative glow */}
+			<div
+				aria-hidden="true"
+				className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent"
+			/>
+		</section>
+	);
+}
+
+// ─── BIO FOOTER STRIP ───────────────────────────────────────────────────────
+function BioStrip() {
+	return (
+		<div className="border-b border-neutral-200 dark:border-neutral-800 py-6">
+			<div className="container flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+				<p className="text-sm text-neutral-600 dark:text-neutral-400">
+					I&apos;m Aayush - a full-stack developer, freelancer &amp; problem
+					solver. Thanks for checking out my site!
+				</p>
+			</div>
+		</div>
+	);
+}
+
+// ─── MAIN FOOTER ─────────────────────────────────────────────────────────────
 export default function Footer() {
 	const year = new Date().getFullYear();
 
 	return (
-		<footer className="container py-12 mt-16">
-			<div className="flex flex-col gap-8 border-t border-neutral-200 pt-8 dark:border-neutral-800">
-				{/* Nav links */}
-				<nav className="flex flex-wrap gap-x-6 gap-y-2">
-					{footerLinks.map((link) => (
-						<Link
-							key={link.href}
-							href={link.href}
-							className="text-sm text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-						>
-							{link.label}
-						</Link>
-					))}
-				</nav>
+		<footer>
+			{/* OPEN TO WORK scrolling ticker */}
+			<OpenToWorkMarquee />
 
-				{/* Bottom row */}
-				<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-					<p className="text-sm text-neutral-400 dark:text-neutral-500">
-						© {year} Sridhar Ram. All rights reserved.
+			{/* CTA block */}
+			<ContactCTA />
+
+			{/* Bio strip */}
+			<BioStrip />
+
+			{/* Full link columns */}
+			<div className="container py-10">
+				<div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+					{/* General */}
+					<div>
+						<p className="mb-3 font-mono text-[10px] text-neutral-500 uppercase tracking-widest dark:text-neutral-400">
+							General
+						</p>
+						<ul className="flex flex-col gap-2">
+							{[
+								{ href: "/", label: "Home" },
+								{ href: "/about", label: "About" },
+								{ href: "/projects", label: "Projects" },
+								{ href: "/blog", label: "Blog" },
+							].map((link) => (
+								<li key={link.href}>
+									<Link
+										href={link.href}
+										className="text-sm text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+									>
+										{link.label}
+									</Link>
+								</li>
+							))}
+						</ul>
+					</div>
+
+					{/* Specifics */}
+					<div>
+						<p className="mb-3 font-mono text-[10px] text-neutral-500 uppercase tracking-widest dark:text-neutral-400">
+							Specifics
+						</p>
+						<ul className="flex flex-col gap-2">
+							{[
+								{ href: "/guestbook", label: "Guest Book" },
+								{ href: "/uses", label: "Uses" },
+								{ href: "#", label: "Bucket List" },
+								{ href: "#", label: "Attribution" },
+								{ href: "#", label: "Book a call" },
+							].map((link) => (
+								<li key={link.label}>
+									<Link
+										href={link.href}
+										className="text-sm text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+									>
+										{link.label}
+									</Link>
+								</li>
+							))}
+						</ul>
+					</div>
+
+					{/* More */}
+					<div>
+						<p className="mb-3 font-mono text-[10px] text-neutral-500 uppercase tracking-widest dark:text-neutral-400">
+							More
+						</p>
+						<ul className="flex flex-col gap-2">
+							{[
+								{ href: "#", label: "Book a call" },
+								{ href: "#", label: "RSS" },
+							].map((link) => (
+								<li key={link.label}>
+									<Link
+										href={link.href}
+										className="text-sm text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+									>
+										{link.label}
+									</Link>
+								</li>
+							))}
+						</ul>
+					</div>
+
+					{/* Links */}
+					<div>
+						<p className="mb-3 font-mono text-[10px] text-neutral-500 uppercase tracking-widest dark:text-neutral-400">
+							Links
+						</p>
+						<ul className="flex flex-col gap-2">
+							{[
+								{ href: "#", label: "Privacy" },
+								{ href: "#", label: "Terms" },
+							].map((link) => (
+								<li key={link.label}>
+									<Link
+										href={link.href}
+										className="text-sm text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+									>
+										{link.label}
+									</Link>
+								</li>
+							))}
+						</ul>
+					</div>
+				</div>
+
+				{/* Copyright row */}
+				<div className="mt-10 flex flex-col gap-2 border-t border-neutral-200 pt-6 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
+					<p className="text-xs text-neutral-400 dark:text-neutral-500">
+						© {year} {portfolioConfig.name} . All rights reserved
 					</p>
-
-					{/* Social icons */}
-					<div className="flex items-center gap-3">
-						{socialLinks.map((social) => (
-							<a
-								key={social.label}
-								href={social.href}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label={social.label}
-								className="flex size-8 items-center justify-center rounded-full text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-							>
-								{social.icon}
-							</a>
-						))}
+					<div className="flex items-center gap-4">
+						<Link
+							href="#"
+							className="text-xs text-neutral-400 hover:text-neutral-700 dark:text-neutral-500 dark:hover:text-neutral-300 transition-colors"
+						>
+							Privacy Policy
+						</Link>
+						<Link
+							href="#"
+							className="text-xs text-neutral-400 hover:text-neutral-700 dark:text-neutral-500 dark:hover:text-neutral-300 transition-colors"
+						>
+							Terms of Use
+						</Link>
 					</div>
 				</div>
 			</div>

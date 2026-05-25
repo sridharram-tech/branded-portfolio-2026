@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { portfolioConfig } from "@/config/portfolio";
 
 // ─── SOCIAL LINKS ────────────────────────────────────────────────────────────
 const socials = [
 	{
 		label: "LinkedIn",
-		href: "https://linkedin.com/in/sridharram",
+		href: portfolioConfig.socials.linkedin,
 		icon: (
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
@@ -24,7 +26,7 @@ const socials = [
 	},
 	{
 		label: "GitHub",
-		href: "https://github.com/sridharram-tech",
+		href: portfolioConfig.socials.github,
 		icon: (
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
@@ -42,7 +44,7 @@ const socials = [
 	},
 	{
 		label: "X",
-		href: "https://x.com/sridharram",
+		href: portfolioConfig.socials.twitter,
 		icon: (
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
@@ -59,13 +61,12 @@ const socials = [
 
 // ─── 3D PHOTO STACK (draggable) ──────────────────────────────────────────────
 const photos = [
-	{ src: "/images/image_2.webp", alt: "Coding setup", zIndex: 1 },
-	{ src: "/images/image_3.webp", alt: "At the desk", zIndex: 2 },
-	{ src: "/images/profile-wide.webp", alt: "Sridhar Ram", zIndex: 3 },
+	{ src: "/images/image_2.webp", alt: "Coding setup" },
+	{ src: "/images/image_3.webp", alt: "At the desk" },
+	{ src: "/images/profile-wide.webp", alt: "Aayush Bharti" },
 ];
 
 function PhotoStack() {
-	const [_activeIndex, _setActiveIndex] = useState(2);
 	const [positions, setPositions] = useState([
 		{ x: -45, y: 0, rotate: 45, scale: 0.85, z: 1, brightness: 0.7 },
 		{ x: 0, y: 0, rotate: 0, scale: 0.9, z: 2, brightness: 0.8 },
@@ -73,15 +74,6 @@ function PhotoStack() {
 	]);
 
 	const containerRef = useRef<HTMLDivElement>(null);
-	const [_isDragging, setIsDragging] = useState(false);
-	const dragStart = useRef({ x: 0, y: 0 });
-
-	const _handleDragStart = (e: React.MouseEvent | React.TouchEvent) => {
-		setIsDragging(true);
-		const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
-		const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
-		dragStart.current = { x: clientX, y: clientY };
-	};
 
 	const cyclePhotos = () => {
 		setPositions((prev) => {
@@ -133,25 +125,6 @@ function PhotoStack() {
 	);
 }
 
-// ─── CAPABILITIES GRID ───────────────────────────────────────────────────────
-const capabilities = [
-	{
-		label: "Frontend Development",
-		desc: "React, Next.js, TypeScript, Tailwind CSS",
-	},
-	{
-		label: "Backend Development",
-		desc: "Node.js, Express, REST APIs, GraphQL",
-	},
-	{ label: "Database Design", desc: "PostgreSQL, MongoDB, Redis, Prisma ORM" },
-	{ label: "Cloud & DevOps", desc: "Cloudflare, Vercel, AWS, Docker, CI/CD" },
-	{ label: "Design Engineering", desc: "Figma, Motion Design, Design Systems" },
-	{
-		label: "Open Source",
-		desc: "Contributing to and maintaining OSS projects",
-	},
-];
-
 // ─── DIAGONAL HATCH COLUMN ───────────────────────────────────────────────────
 function HatchColumn() {
 	return (
@@ -165,6 +138,196 @@ function HatchColumn() {
 				maskImage: "linear-gradient(to bottom, transparent, black 10rem)",
 			}}
 		/>
+	);
+}
+
+// ─── EXPERIENCE TIMELINE ─────────────────────────────────────────────────────
+function ExperienceSection() {
+	const { experience } = portfolioConfig;
+
+	return (
+		<section className="mt-24 mb-16" id="experience">
+			<h2 className="mb-2 font-mono text-xs text-neutral-500 uppercase tracking-widest dark:text-neutral-400">
+				The Experience
+			</h2>
+			<h3 className="mb-10 font-instrument-serif text-3xl text-neutral-900 dark:text-white">
+				Experience That Brings Ideas to Life
+			</h3>
+			<div className="flex flex-col gap-12">
+				{experience.map((job) => (
+					<div key={job.id} className="flex flex-col gap-4">
+						{/* Header row */}
+						<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+							<div>
+								<div className="flex items-center gap-2 mb-1">
+									<span className="font-mono text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+										{job.period}
+									</span>
+								</div>
+								<div className="flex items-center gap-2">
+									{job.companyUrl ? (
+										<a
+											href={job.companyUrl}
+											target="_blank"
+											rel="noreferrer"
+											className="font-bluu text-xl text-neutral-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+										>
+											{job.company}
+										</a>
+									) : (
+										<span className="font-bluu text-xl text-neutral-900 dark:text-white">
+											{job.company}
+										</span>
+									)}
+									<span className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-100 px-2.5 py-0.5 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
+										{job.employmentType}
+									</span>
+								</div>
+								<p className="text-sm text-neutral-500 dark:text-neutral-400 mt-0.5">
+									{job.location}
+								</p>
+							</div>
+							<div className="shrink-0">
+								<span className="font-medium text-base text-neutral-800 dark:text-neutral-200">
+									{job.role}
+								</span>
+							</div>
+						</div>
+
+						{/* Bullets */}
+						<ul className="flex flex-col gap-2 pl-4 border-l-2 border-neutral-200 dark:border-neutral-800">
+							{job.bullets.map((bullet) => (
+								<li
+									key={bullet.slice(0, 30)}
+									className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed"
+								>
+									{bullet}
+								</li>
+							))}
+						</ul>
+
+						{/* Tech chips */}
+						<div className="flex flex-wrap gap-2">
+							{job.technologies.map((tech) => (
+								<span
+									key={tech}
+									className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400"
+								>
+									{tech}
+								</span>
+							))}
+						</div>
+					</div>
+				))}
+			</div>
+		</section>
+	);
+}
+
+// ─── GITHUB SECTION ──────────────────────────────────────────────────────────
+function GitHubSection() {
+	const { github } = portfolioConfig;
+
+	return (
+		<section
+			className="mt-8 mb-16 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50 p-6"
+			id="open-source"
+		>
+			<div className="mb-6">
+				<p className="font-mono text-xs text-neutral-500 uppercase tracking-widest dark:text-neutral-400 mb-1">
+					OPEN SOURCE
+				</p>
+				<h3 className="font-bluu text-xl text-neutral-900 dark:text-white">
+					Code &amp; Contributions @ {github.username}
+				</h3>
+			</div>
+
+			{/* Stats grid */}
+			<div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+				{[
+					{ label: "Total", value: github.stats.commits, unit: "Commits" },
+					{ label: "Followers", value: github.stats.followers, unit: "" },
+					{ label: "Forks", value: github.stats.forks, unit: "" },
+					{ label: "GitHub Stars", value: github.stats.stars, unit: "" },
+				].map((stat) => (
+					<div
+						key={stat.label}
+						className="flex flex-col gap-1 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 text-center"
+					>
+						<span className="font-bluu text-2xl text-neutral-900 dark:text-white">
+							{stat.value}
+						</span>
+						<span className="text-xs text-neutral-500 dark:text-neutral-400 font-mono">
+							{stat.label} {stat.unit}
+						</span>
+					</div>
+				))}
+			</div>
+
+			{/* Contribution graph placeholder */}
+			<div className="mt-6">
+				<a
+					href={`https://github.com/${github.username}`}
+					target="_blank"
+					rel="noreferrer"
+					className="inline-flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors font-mono"
+				>
+					View contribution graph on GitHub
+					<svg
+						fill="none"
+						height="16"
+						viewBox="0 0 24 24"
+						width="16"
+						xmlns="http://www.w3.org/2000/svg"
+					>
+						<path
+							d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"
+							stroke="currentColor"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							strokeWidth="1.5"
+						/>
+					</svg>
+				</a>
+			</div>
+		</section>
+	);
+}
+
+// ─── BOTTOM BENTO ────────────────────────────────────────────────────────────
+function BottomBento() {
+	const quickLinks = [
+		{ href: "/", label: "My Site", desc: "Explore, experiment && say hello" },
+		{
+			href: "/guestbook",
+			label: "Guestbook",
+			desc: "Let me know you were here",
+		},
+		{
+			href: "/about",
+			label: "Scrapbook",
+			desc: "Collaboration Open communication, async updates, zero surprises",
+		},
+		{ href: "/uses", label: "Uses", desc: "Check out my favorite tools" },
+	];
+
+	return (
+		<div className="mt-8 mb-16 grid grid-cols-2 sm:grid-cols-4 gap-3">
+			{quickLinks.map((link) => (
+				<Link
+					key={link.href + link.label}
+					href={link.href}
+					className="group flex flex-col gap-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 p-4 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
+				>
+					<p className="font-mono text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-wide">
+						{link.label}
+					</p>
+					<p className="text-sm text-neutral-700 dark:text-neutral-300 leading-snug">
+						{link.desc}
+					</p>
+				</Link>
+			))}
+		</div>
 	);
 }
 
@@ -219,7 +382,7 @@ export default function AboutPage() {
 									More About Me
 								</p>
 								<span className="inline-block font-instrument-serif">
-									I&apos;m Sridhar, a creative{" "}
+									I&apos;m Aayush, a creative{" "}
 									<span className="px-1 pb-1 italic [text-shadow:none] animate-gradient-x text-colorfull animate-hero-underline">
 										engineer
 									</span>
@@ -240,7 +403,7 @@ export default function AboutPage() {
 								<div className="col-span-1 lg:mt-4">
 									<div className="relative z-5 mx-auto flex max-w-[520px] flex-col gap-y-8 text-center font-light text-base text-black/80 tracking-wider lg:mx-0 lg:text-left lg:text-lg dark:text-neutral-300">
 										<p>
-											I&apos;m Sridhar Ram, a proactive full-stack developer
+											I&apos;m Aayush Bharti, a proactive full-stack developer
 											passionate about creating dynamic web experiences. From
 											frontend to backend, I thrive on solving complex problems
 											with clean, efficient code. My expertise spans React,
@@ -281,27 +444,14 @@ export default function AboutPage() {
 								</div>
 							</div>
 
-							{/* Capabilities section */}
-							<section className="mt-24 mb-16">
-								<h2 className="mb-8 font-mono text-xs text-neutral-500 uppercase tracking-widest dark:text-neutral-400">
-									What I do
-								</h2>
-								<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-									{capabilities.map((cap) => (
-										<div
-											key={cap.label}
-											className="rounded-xl border border-neutral-200 bg-white/60 p-5 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-900/50"
-										>
-											<h3 className="font-bluu text-base text-neutral-800 dark:text-neutral-200">
-												{cap.label}
-											</h3>
-											<p className="mt-1.5 text-sm text-neutral-500 dark:text-neutral-400">
-												{cap.desc}
-											</p>
-										</div>
-									))}
-								</div>
-							</section>
+							{/* Experience Section */}
+							<ExperienceSection />
+
+							{/* GitHub Open Source Section */}
+							<GitHubSection />
+
+							{/* Bottom quick links bento */}
+							<BottomBento />
 						</main>
 					</div>
 

@@ -1,53 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { portfolioConfig } from "@/config/portfolio";
 
 export const metadata: Metadata = {
-	title: "Work",
+	title: "Projects | Case Studies & Experiments - Aayush Bharti",
 	description:
-		"Curated case studies and projects by Sridhar Ram — full-stack web applications built with React, Next.js, and TypeScript.",
+		"Curated case studies and projects by Aayush Bharti — full-stack web applications built with React, Next.js, and TypeScript.",
 };
-
-const projects = [
-	{
-		id: "keythm",
-		num: "01",
-		category: "Web App",
-		date: "Q2 2026",
-		title: "Keythm",
-		description:
-			"A keyboard sound app that makes every keystroke feel musical and immersive. Built with React, Web Audio API and Framer Motion.",
-		tags: ["React", "Web Audio", "TypeScript", "Framer Motion"],
-		href: "/projects/keythm",
-		color: "#8b5cf6",
-		gradient: "from-violet-500/20 to-violet-900/40",
-	},
-	{
-		id: "portfolio",
-		num: "02",
-		category: "Portfolio",
-		date: "Q1 2026",
-		title: "Portfolio v4",
-		description:
-			"Personal portfolio featuring dark mode, bento grid layout, fluid animations, and production-grade performance optimizations.",
-		tags: ["Next.js 15", "Tailwind CSS", "Turbopack", "Biome"],
-		href: "/projects/portfolio",
-		color: "#06b6d4",
-		gradient: "from-cyan-500/20 to-cyan-900/40",
-	},
-	{
-		id: "guestbook",
-		num: "03",
-		category: "Full Stack",
-		date: "Q4 2025",
-		title: "Guestbook",
-		description:
-			"GitHub-authenticated guestbook with real-time messages, beautiful card layout, and optimistic UI updates.",
-		tags: ["Next.js", "NextAuth", "Prisma", "PostgreSQL"],
-		href: "/projects/guestbook",
-		color: "#f97316",
-		gradient: "from-orange-500/20 to-orange-900/40",
-	},
-];
 
 function HatchColumn() {
 	return (
@@ -64,7 +23,20 @@ function HatchColumn() {
 	);
 }
 
+const projectColors = [
+	"#8b5cf6",
+	"#06b6d4",
+	"#f97316",
+	"#10b981",
+	"#f59e0b",
+	"#3b82f6",
+	"#ec4899",
+	"#14b8a6",
+];
+
 export default function ProjectsPage() {
+	const { projects } = portfolioConfig;
+
 	return (
 		<>
 			{/* Paper texture */}
@@ -101,80 +73,91 @@ export default function ProjectsPage() {
 								<span className="inline-block font-instrument-serif">
 									Curated{" "}
 									<span className="px-1 pb-1 italic text-colorfull animate-gradient-x [text-shadow:none]">
-										work
+										Work
 									</span>
 								</span>
 							</h1>
 
-							{/* Project list */}
+							{/* Project list — all 8 from config */}
 							<div className="flex flex-col gap-16 pb-24">
-								{projects.map((project) => (
-									<article key={project.id}>
-										{/* Project meta */}
-										<div className="mb-6 flex items-start justify-between gap-4">
-											<div className="space-y-1.5">
-												<div className="flex items-center gap-3">
-													<span className="font-mono text-[10px] text-neutral-600 uppercase tracking-wider dark:text-neutral-400">
-														{project.num}
-													</span>
-													<div className="h-px w-8 bg-neutral-200 dark:bg-neutral-800" />
-													<span className="font-mono text-[10px] text-neutral-600 uppercase tracking-wider dark:text-neutral-400">
-														{project.category}
-													</span>
-												</div>
-												<Link
-													className="group flex items-center gap-2"
-													href={project.href}
-												>
-													<h2 className="font-bluu font-bold text-2xl text-neutral-900 leading-tight dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-														{project.title}
-													</h2>
-												</Link>
-												<p className="font-light text-sm text-neutral-600 dark:text-neutral-400 max-w-lg">
-													{project.description}
-												</p>
-												{/* Tags */}
-												<div className="flex flex-wrap gap-2 mt-3">
-													{project.tags.map((tag) => (
-														<span
-															key={tag}
-															className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-100/60 px-2.5 py-0.5 font-mono text-[10px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400"
-														>
-															{tag}
+								{projects.map((project, idx) => {
+									const color = projectColors[idx % projectColors.length];
+									return (
+										<article key={project.id} id={project.id}>
+											{/* Project meta */}
+											<div className="mb-6 flex items-start justify-between gap-4">
+												<div className="space-y-1.5">
+													<div className="flex items-center gap-3">
+														<span className="font-mono text-[10px] text-neutral-600 uppercase tracking-wider dark:text-neutral-400">
+															{project.number}
 														</span>
-													))}
+														<div className="h-px w-8 bg-neutral-200 dark:bg-neutral-800" />
+														<span className="font-mono text-[10px] text-neutral-600 uppercase tracking-wider dark:text-neutral-400">
+															{project.type}
+														</span>
+													</div>
+													<Link
+														className="group flex items-center gap-2"
+														href={project.liveUrl ?? "#"}
+														target={project.liveUrl ? "_blank" : undefined}
+														rel={project.liveUrl ? "noreferrer" : undefined}
+													>
+														<h2 className="font-bluu font-bold text-2xl text-neutral-900 leading-tight dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+															{project.title}
+														</h2>
+													</Link>
+													<p className="font-light text-sm text-neutral-600 dark:text-neutral-400 max-w-lg">
+														{project.description}
+													</p>
+													{/* Tags */}
+													<div className="flex flex-wrap gap-2 mt-3">
+														{project.tags.map((tag) => (
+															<span
+																key={tag}
+																className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-100/60 px-2.5 py-0.5 font-mono text-[10px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400"
+															>
+																{tag}
+															</span>
+														))}
+													</div>
 												</div>
+												<span className="inline-flex shrink-0 w-fit items-center justify-center rounded-full border border-neutral-200 bg-neutral-100 px-3 py-1 font-mono text-[10px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
+													{project.period}
+												</span>
 											</div>
-											<span className="inline-flex shrink-0 w-fit items-center justify-center rounded-full border border-neutral-200 bg-neutral-100 px-3 py-1 font-mono text-[10px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
-												{project.date}
-											</span>
-										</div>
 
-										{/* Project thumbnail card */}
-										<Link
-											aria-label={`View Details of ${project.title}`}
-											className="group relative block aspect-[16/11] w-full cursor-pointer overflow-hidden rounded-2xl p-1 shadow-border transition-transform duration-300 ease-in-out hover:-translate-y-2"
-											draggable={false}
-											href={project.href}
-										>
+											{/* Project thumbnail card */}
 											<div
-												className={`relative flex size-full flex-col items-center justify-between overflow-hidden rounded-xl bg-gradient-to-br ${project.gradient}`}
+												className="group relative block aspect-[16/11] w-full cursor-pointer overflow-hidden rounded-2xl p-1 transition-transform duration-300 ease-in-out hover:-translate-y-2"
+												style={{
+													boxShadow: `0 0 0 1px ${color}20, 0 4px 32px ${color}15`,
+												}}
 											>
 												<div
-													className="absolute inset-0 z-1 transition-[transform,filter] duration-500 ease-in-out group-hover:scale-105 group-hover:brightness-110"
+													className="relative flex size-full flex-col items-center justify-between overflow-hidden rounded-xl"
 													style={{
-														background: `radial-gradient(ellipse at center, ${project.color}40, transparent 70%)`,
+														background: `linear-gradient(145deg, ${color}15, ${color}35)`,
 													}}
-												/>
-												<div className="relative z-10 flex h-full items-center justify-center">
-													<p className="font-bluu text-6xl font-bold text-white/10">
-														{project.title}
-													</p>
+												>
+													<div
+														className="absolute inset-0 z-1 transition-[transform,filter] duration-500 ease-in-out group-hover:scale-105 group-hover:brightness-110"
+														style={{
+															background: `radial-gradient(ellipse at center, ${color}30, transparent 70%)`,
+														}}
+													/>
+													<div className="relative z-10 flex h-full items-center justify-center">
+														<p
+															className="font-bluu text-6xl font-bold"
+															style={{ color: `${color}25` }}
+														>
+															{project.title}
+														</p>
+													</div>
 												</div>
 											</div>
-										</Link>
-									</article>
-								))}
+										</article>
+									);
+								})}
 							</div>
 						</main>
 					</div>

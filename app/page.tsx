@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { portfolioConfig } from "@/config/portfolio";
 
 // ──────────────────────────────────────────────
 // WAVING HAND SVG (exact from source)
@@ -103,7 +104,7 @@ function CopyEmailButton({ email }: { email: string }) {
 				</span>
 				{copied && (
 					<span className="col-start-1 row-start-1 text-green-600 dark:text-green-400">
-						Copied!
+						Copied to clipboard
 					</span>
 				)}
 			</span>
@@ -280,43 +281,171 @@ function UsesCard() {
 }
 
 // ──────────────────────────────────────────────
-// PROJECTS SECTION
+// TESTIMONIALS SECTION
 // ──────────────────────────────────────────────
-const projects = [
-	{
-		id: "keythm",
-		num: "01",
-		category: "Web App",
-		date: "Q2 2026",
-		title: "Keythm",
-		description:
-			"A keyboard sound app that makes every keystroke feel musical.",
-		color: "#8b5cf6",
-		href: "/projects/keythm",
-	},
-	{
-		id: "portfolio",
-		num: "02",
-		category: "Portfolio",
-		date: "Q1 2026",
-		title: "Portfolio v4",
-		description:
-			"Personal portfolio with dark mode, bento grid and fluid animations.",
-		color: "#06b6d4",
-		href: "/projects/portfolio",
-	},
-	{
-		id: "guestbook",
-		num: "03",
-		category: "Full Stack",
-		date: "Q4 2025",
-		title: "Guestbook",
-		description:
-			"GitHub-auth guestbook with real-time messages and beautiful UI.",
-		color: "#f97316",
-		href: "/projects/guestbook",
-	},
-];
+function TestimonialsSection() {
+	const { testimonials } = portfolioConfig;
+	const scrollRef = useRef<HTMLDivElement>(null);
+
+	return (
+		<section
+			className="relative w-full py-[4rem] overflow-hidden"
+			id="testimonials"
+		>
+			<div className="container mb-10">
+				<p className="font-mono font-normal text-black/80 text-xs uppercase tracking-widest dark:text-white/70 mb-3">
+					TESTIMONIALS
+				</p>
+				<h2 className="font-instrument-serif text-4xl md:text-5xl text-neutral-900 dark:text-white">
+					Word on the street about me
+				</h2>
+			</div>
+
+			{/* Scrollable testimonial strip */}
+			<div
+				ref={scrollRef}
+				className="flex gap-5 overflow-x-auto scrollbar-none px-4 md:px-[calc((100vw-var(--container-5xl))/2+1rem)] pb-4"
+			>
+				{testimonials.map((t) => (
+					<div
+						key={t.id}
+						className="flex-shrink-0 w-[340px] md:w-[380px] rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 p-6 flex flex-col gap-4"
+					>
+						<p className="font-medium text-sm text-neutral-900 dark:text-white leading-snug">
+							{t.heading}
+						</p>
+						<p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed flex-1">
+							&ldquo;{t.quote}&rdquo;
+						</p>
+						<div className="flex items-center gap-3 pt-2 border-t border-neutral-100 dark:border-neutral-800">
+							<div className="flex items-center justify-center size-9 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-semibold text-sm flex-shrink-0">
+								{t.name.charAt(0)}
+							</div>
+							<div>
+								<p className="text-sm font-medium text-neutral-900 dark:text-white">
+									{t.name}
+								</p>
+								<p className="text-xs text-neutral-500 dark:text-neutral-400">
+									{t.role}, {t.company}
+								</p>
+							</div>
+						</div>
+					</div>
+				))}
+			</div>
+		</section>
+	);
+}
+
+// ──────────────────────────────────────────────
+// BLOG PREVIEW SECTION
+// ──────────────────────────────────────────────
+function BlogPreviewSection() {
+	const posts = portfolioConfig.blog.slice(0, 3);
+
+	return (
+		<section className="relative w-full py-[4rem]" id="blog-preview">
+			<div className="container mb-10 flex items-end justify-between">
+				<div>
+					<p className="font-mono font-normal text-black/80 text-xs uppercase tracking-widest dark:text-white/70 mb-3">
+						FROM THE DESK
+					</p>
+					<h2 className="font-instrument-serif text-4xl md:text-5xl text-neutral-900 dark:text-white">
+						Thoughts &amp; writings
+					</h2>
+				</div>
+				<Link
+					href="/blog"
+					className="hidden md:inline-flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
+				>
+					Read more posts
+					<svg
+						fill="none"
+						height="16"
+						viewBox="0 0 24 24"
+						width="16"
+						xmlns="http://www.w3.org/2000/svg"
+					>
+						<path
+							d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"
+							stroke="currentColor"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							strokeWidth="1.5"
+						/>
+					</svg>
+				</Link>
+			</div>
+
+			<div className="container flex flex-col divide-y divide-neutral-100 dark:divide-neutral-800">
+				{posts.map((post) => (
+					<Link
+						key={post.slug}
+						href={`/blog/${post.slug}`}
+						className="group flex flex-col md:flex-row md:items-center justify-between gap-4 py-6 hover:opacity-80 transition-opacity"
+					>
+						<div className="flex-1 min-w-0">
+							<div className="flex items-center gap-3 mb-2 text-xs text-neutral-500 dark:text-neutral-400 font-mono">
+								<span>{post.readingTime}</span>
+								<span>·</span>
+								<span>{post.publishedAt}</span>
+							</div>
+							<h3 className="font-medium text-lg text-neutral-900 dark:text-white leading-snug mb-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+								{post.title}
+							</h3>
+							<p className="text-sm text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
+								{post.excerpt}
+							</p>
+						</div>
+						<div className="shrink-0 flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
+							<span className="hidden md:inline">Read blog post</span>
+							<svg
+								fill="none"
+								height="20"
+								viewBox="0 0 24 24"
+								width="20"
+								xmlns="http://www.w3.org/2000/svg"
+								className="group-hover:translate-x-1 transition-transform"
+							>
+								<path
+									d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"
+									stroke="currentColor"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									strokeWidth="1.5"
+								/>
+							</svg>
+						</div>
+					</Link>
+				))}
+			</div>
+
+			<div className="container mt-8 md:hidden">
+				<Link
+					href="/blog"
+					className="inline-flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
+				>
+					Read more posts
+					<svg
+						fill="none"
+						height="16"
+						viewBox="0 0 24 24"
+						width="16"
+						xmlns="http://www.w3.org/2000/svg"
+					>
+						<path
+							d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"
+							stroke="currentColor"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							strokeWidth="1.5"
+						/>
+					</svg>
+				</Link>
+			</div>
+		</section>
+	);
+}
 
 // ──────────────────────────────────────────────
 // MAIN PAGE
@@ -328,6 +457,8 @@ export default function HomePage() {
 	useEffect(() => {
 		setMounted(true);
 	}, []);
+
+	const { projects } = portfolioConfig;
 
 	return (
 		<>
@@ -345,10 +476,10 @@ export default function HomePage() {
 
 				{/* Hero content */}
 				<div className="container relative z-20 mx-auto mb-8 flex w-full flex-col items-center justify-center gap-y-4 md:mb-14 md:gap-y-6">
-					{/* Banner badge */}
+					{/* Keythm Banner */}
 					<a
 						className="group flex cursor-pointer items-center rounded-full border border-black/0 text-sm backdrop-blur-xs transition-colors duration-300 ease-in hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 active:scale-[0.99] lg:text-base dark:border-white/0 dark:hover:border-white/15 dark:hover:bg-white/5 animate-fadeInDown"
-						href="https://keythm.aayushbharti.in/"
+						href="https://keythm.com"
 						referrerPolicy="no-referrer"
 						rel="noreferrer"
 						target="_blank"
@@ -403,11 +534,11 @@ export default function HomePage() {
 					{/* H2 with inline avatar */}
 					<h2 className="grad-white relative z-20 flex animate-fadeInUp flex-col items-center justify-center fill-mode-[backwards] text-center font-normal text-lg tracking-tight [animation-delay:100ms] sm:flex-row sm:text-xl lg:text-2xl">
 						<span className="flex items-center justify-center">
-							Hello, I&apos;m Sridhar Ram
+							Hello, I&apos;m Aayush Bharti
 							<span className="group relative z-30">
 								<span className="mx-2 inline-block w-16 cursor-pointer overflow-hidden rounded-3xl md:w-20 lg:mx-3">
 									<img
-										alt="Sridhar Ram — Full Stack Developer & Design Engineer"
+										alt="Aayush Bharti — Full Stack Developer"
 										draggable={false}
 										src="/images/profile-wide.webp"
 										className="transition-transform duration-200 ease-out hover:scale-110 group-hover:rotate-6 w-full h-auto"
@@ -435,7 +566,6 @@ export default function HomePage() {
 								className="absolute inset-y-1 right-1 w-10 rounded-full bg-black transition-[width] duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] group-hover:w-[calc(100%-8px)] dark:bg-white"
 							/>
 							<span className="z-10 flex items-center justify-center overflow-hidden rounded-full bg-black p-2.5 transition-colors duration-400 ease-[cubic-bezier(0.25,0.1,0.25,1)] group-hover:bg-transparent dark:bg-white">
-								{/* Arrow icon — slides out and back in */}
 								<svg
 									fill="none"
 									height="24"
@@ -486,7 +616,7 @@ export default function HomePage() {
 						</button>
 
 						{/* Copy email button */}
-						<CopyEmailButton email="hello@sridharram.dev" />
+						<CopyEmailButton email={portfolioConfig.email} />
 					</div>
 				</div>
 
@@ -502,52 +632,68 @@ export default function HomePage() {
 					{/* Center content */}
 					<div className="relative col-span-1 min-w-0">
 						<div className="grid grid-cols-1 gap-3 py-6 md:grid-cols-2 lg:grid-cols-3">
-							{/* About card */}
-							<BentoCard
-								href="/about"
-								className="md:col-span-2 lg:col-span-2 h-72"
-							>
-								<div className="flex h-full flex-col p-5">
-									<p className="font-mono text-neutral-400 text-xs uppercase">
-										About
+							{/* "What You Get" card — spans 2 cols */}
+							<BentoCard className="md:col-span-2 lg:col-span-2 h-auto min-h-56 p-6 flex flex-col gap-4">
+								<div>
+									<p className="font-mono text-neutral-400 text-xs uppercase mb-2">
+										What You Get
 									</p>
-									<p className="font-bluu mt-2 text-lg text-neutral-700 tracking-wide dark:text-neutral-300">
-										Crafting digital experiences
+									<p className="font-bluu text-lg text-neutral-700 tracking-wide dark:text-neutral-300">
+										Clean code, pixel-perfect UI, deployed &amp; scaling
 									</p>
-									<p className="mt-3 font-light text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-										Full-stack developer passionate about creating dynamic web
-										experiences. From frontend to backend, I thrive on solving
-										complex problems with clean, efficient code.
-									</p>
+								</div>
+								<div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-auto">
+									<div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/50 p-3">
+										<p className="text-xs text-neutral-500 dark:text-neutral-400 font-mono uppercase mb-1">
+											Flexible
+										</p>
+										<p className="text-sm text-neutral-800 dark:text-neutral-200 font-medium">
+											With Timezones
+										</p>
+										<p className="text-xs text-neutral-500 mt-1">
+											Based in India, available globally
+										</p>
+									</div>
+									<div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/50 p-3">
+										<p className="text-xs text-neutral-500 dark:text-neutral-400 font-mono uppercase mb-1">
+											Tech
+										</p>
+										<p className="text-sm text-neutral-800 dark:text-neutral-200 font-medium">
+											Stack
+										</p>
+										<p className="text-xs text-neutral-500 mt-1">
+											The stack behind everything I ship
+										</p>
+									</div>
+									<div className="rounded-xl bg-neutral-50 dark:bg-neutral-800/50 p-3">
+										<p className="text-xs text-neutral-500 dark:text-neutral-400 font-mono uppercase mb-1">
+											Uses
+										</p>
+										<p className="text-sm text-neutral-800 dark:text-neutral-200 font-medium">
+											Check out
+										</p>
+										<p className="text-xs text-neutral-500 mt-1">
+											My favorite tools
+										</p>
+									</div>
 								</div>
 							</BentoCard>
 
 							{/* Uses card */}
 							<UsesCard />
 
-							{/* Blog card */}
-							<BentoCard href="/blog" className="h-64">
-								<div className="flex h-full flex-col justify-end p-5">
-									<p className="font-mono text-neutral-400 text-xs uppercase">
-										Blog
-									</p>
-									<p className="font-bluu mt-1 text-lg text-neutral-700 tracking-wide dark:text-neutral-300">
-										Thoughts & Insights
-									</p>
-									<p className="mt-2 font-light text-sm text-neutral-500 dark:text-neutral-400">
-										Deep dives into React, Next.js, TypeScript and modern web
-										dev.
-									</p>
-								</div>
-							</BentoCard>
-
 							{/* Tech Stack card */}
-							<BentoCard className="md:col-span-2 h-48 overflow-hidden">
+							<BentoCard className="md:col-span-2 lg:col-span-3 h-48 overflow-hidden">
 								<div className="flex h-full flex-col justify-between p-5">
 									<p className="font-mono text-neutral-400 text-xs uppercase">
-										Stack
+										Tech Stack
 									</p>
-									<TechStackMarquee />
+									<div>
+										<p className="text-xs text-neutral-500 dark:text-neutral-400 mb-3">
+											The stack behind everything I ship
+										</p>
+										<TechStackMarquee />
+									</div>
 								</div>
 							</BentoCard>
 						</div>
@@ -577,67 +723,85 @@ export default function HomePage() {
 					</span>
 				</h2>
 
-				{/* Project list */}
-				<div className="container flex flex-col gap-12">
+				{/* Project list — from config */}
+				<div className="container flex flex-col divide-y divide-neutral-100 dark:divide-neutral-800/60">
 					{projects.map((project) => (
-						<div key={project.id} className="flex flex-col gap-6">
-							<div className="flex flex-col gap-4">
-								<div className="flex items-start justify-between gap-4">
-									<div className="space-y-1.5">
-										<div className="flex items-center gap-3">
-											<span className="font-mono text-[10px] text-neutral-600 uppercase tracking-wider dark:text-neutral-400">
-												{project.num}
-											</span>
-											<div className="h-px w-8 bg-neutral-200 dark:bg-neutral-800" />
-											<span className="font-mono text-[10px] text-neutral-600 uppercase tracking-wider dark:text-neutral-400">
-												{project.category}
-											</span>
-										</div>
-										<Link
-											className="group flex items-center gap-2"
-											href={project.href}
-										>
-											<h3 className="font-bluu font-bold text-2xl text-neutral-900 leading-tight dark:text-white">
-												{project.title}
-											</h3>
-										</Link>
-									</div>
-									<span className="inline-flex w-fit items-center justify-center rounded-full border border-neutral-200 bg-neutral-100 px-3 py-1 font-mono text-[10px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 shrink-0">
-										{project.date}
-									</span>
-								</div>
-							</div>
-
-							<Link
-								aria-label={`View Details of ${project.title}`}
-								className="group relative block aspect-[16/11] w-full cursor-pointer overflow-hidden rounded-2xl p-1 shadow-border transition-transform duration-300 ease-in-out hover:-translate-y-2"
-								draggable={false}
-								href={project.href}
-							>
-								<div
-									className="relative flex size-full flex-col items-center justify-between overflow-hidden rounded-xl"
-									style={{
-										background: `linear-gradient(145deg, ${project.color}22, ${project.color}44)`,
-									}}
+						<div
+							key={project.id}
+							className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-5"
+						>
+							<div className="flex items-center gap-4 min-w-0 flex-1">
+								<span className="font-mono text-[10px] text-neutral-400 uppercase tracking-wider shrink-0">
+									{project.number}
+								</span>
+								<div className="h-px w-6 bg-neutral-200 dark:bg-neutral-800 shrink-0" />
+								<span className="font-mono text-[10px] text-neutral-500 uppercase tracking-wider shrink-0 hidden sm:inline">
+									{project.type}
+								</span>
+								<div className="h-px w-4 bg-neutral-200 dark:bg-neutral-800 shrink-0 hidden sm:block" />
+								<Link
+									href={project.liveUrl ?? `/projects#${project.id}`}
+									target={project.liveUrl ? "_blank" : undefined}
+									rel={project.liveUrl ? "noreferrer" : undefined}
+									className="group font-bluu font-bold text-xl md:text-2xl text-neutral-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors truncate"
 								>
-									<div
-										aria-hidden="true"
-										className="absolute inset-0 z-1 transition-[transform,filter] duration-500 ease-in-out group-hover:scale-105"
-										style={{
-											background: `linear-gradient(145deg, ${project.color}30, ${project.color}60)`,
-										}}
-									/>
-									<div className="relative z-10 flex h-full items-center justify-center">
-										<p className="font-bluu text-4xl text-white/20">
-											{project.title}
-										</p>
-									</div>
+									{project.title}
+								</Link>
+							</div>
+							<div className="flex items-center gap-3 shrink-0">
+								<div className="flex flex-wrap gap-1.5 max-w-[360px]">
+									{project.tags.slice(0, 5).map((tag) => (
+										<span
+											key={tag}
+											className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 font-mono text-[10px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400"
+										>
+											{tag}
+										</span>
+									))}
+									{project.tags.length > 5 && (
+										<span className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 font-mono text-[10px] text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900">
+											+{project.tags.length - 5}
+										</span>
+									)}
 								</div>
-							</Link>
+								<span className="inline-flex w-fit items-center justify-center rounded-full border border-neutral-200 bg-neutral-100 px-3 py-1 font-mono text-[10px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 shrink-0">
+									{project.period}
+								</span>
+							</div>
 						</div>
 					))}
 				</div>
+
+				<div className="container mt-10 text-center">
+					<Link
+						href="/projects"
+						className="inline-flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors font-mono uppercase tracking-wider"
+					>
+						See more projects
+						<svg
+							fill="none"
+							height="16"
+							viewBox="0 0 24 24"
+							width="16"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path
+								d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18"
+								stroke="currentColor"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								strokeWidth="1.5"
+							/>
+						</svg>
+					</Link>
+				</div>
 			</section>
+
+			{/* ── BLOG PREVIEW ── */}
+			<BlogPreviewSection />
+
+			{/* ── TESTIMONIALS ── */}
+			<TestimonialsSection />
 		</>
 	);
 }
